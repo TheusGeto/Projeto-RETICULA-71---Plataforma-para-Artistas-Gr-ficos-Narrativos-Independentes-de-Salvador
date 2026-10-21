@@ -1,0 +1,268 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model bookmarks {
+  id          Int                   @id @default(autoincrement())
+  user_id     String                @db.VarChar(36)
+  target_type bookmarks_target_type
+  target_id   String                @db.VarChar(255)
+  created_at  DateTime              @default(now()) @db.Timestamp(0)
+  users       users                 @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "bookmarks_ibfk_1")
+
+  @@unique([user_id, target_type, target_id], map: "unique_bookmark")
+}
+
+model chapters {
+  id             String   @id @db.VarChar(36)
+  work_id        String   @db.VarChar(36)
+  chapter_number Int
+  title          String   @db.VarChar(255)
+  pages          String   @db.LongText
+  published_at   DateTime @default(now()) @db.Timestamp(0)
+  works          works    @relation(fields: [work_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "chapters_ibfk_1")
+
+  @@index([work_id], map: "work_id")
+}
+
+model comments {
+  id          String               @id @db.VarChar(36)
+  user_id     String               @db.VarChar(36)
+  target_type comments_target_type
+  target_id   String               @db.VarChar(255)
+  text        String               @db.Text
+  likes       Int                  @default(0)
+  created_at  DateTime             @default(now()) @db.Timestamp(0)
+  users       users                @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "comments_ibfk_1")
+
+  @@index([user_id], map: "user_id")
+}
+
+model events {
+  id         String   @id @db.VarChar(36)
+  title      String   @db.VarChar(255)
+  date       DateTime @db.Date
+  location   String   @db.VarChar(255)
+  image      String?  @db.Text
+  created_by String   @db.VarChar(36)
+  created_at DateTime @default(now()) @db.Timestamp(0)
+  users      users    @relation(fields: [created_by], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "events_ibfk_1")
+
+  @@index([created_by], map: "created_by")
+}
+
+model follows {
+  id                                Int      @id @default(autoincrement())
+  follower_id                       String   @db.VarChar(36)
+  following_id                      String   @db.VarChar(36)
+  created_at                        DateTime @default(now()) @db.Timestamp(0)
+  users_follows_follower_idTousers  users    @relation("follows_follower_idTousers", fields: [follower_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "follows_ibfk_1")
+  users_follows_following_idTousers users    @relation("follows_following_idTousers", fields: [following_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "follows_ibfk_2")
+
+  @@unique([follower_id, following_id], map: "unique_follow")
+  @@index([following_id], map: "following_id")
+}
+
+model likes {
+  id          Int               @id @default(autoincrement())
+  user_id     String            @db.VarChar(36)
+  target_type likes_target_type
+  target_id   String            @db.VarChar(255)
+  created_at  DateTime          @default(now()) @db.Timestamp(0)
+  users       users             @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "likes_ibfk_1")
+
+  @@unique([user_id, target_type, target_id], map: "unique_like")
+}
+
+model messages {
+  id                                String        @id @db.VarChar(36)
+  sender_id                         String        @db.VarChar(36)
+  receiver_id                       String        @db.VarChar(36)
+  content                           String        @db.Text
+  type                              messages_type @default(text)
+  created_at                        DateTime      @default(now()) @db.Timestamp(0)
+  users_messages_sender_idTousers   users         @relation("messages_sender_idTousers", fields: [sender_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "messages_ibfk_1")
+  users_messages_receiver_idTousers users         @relation("messages_receiver_idTousers", fields: [receiver_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "messages_ibfk_2")
+
+  @@index([receiver_id], map: "receiver_id")
+  @@index([sender_id], map: "sender_id")
+}
+
+model opportunities {
+  id          String             @id @db.VarChar(36)
+  title       String             @db.VarChar(255)
+  type        opportunities_type
+  company     String             @db.VarChar(255)
+  deadline    DateTime           @db.Date
+  description String?            @db.Text
+  salary      String?            @db.VarChar(255)
+  hours       String?            @db.VarChar(255)
+  institution String?            @db.VarChar(255)
+  created_by  String             @db.VarChar(36)
+  created_at  DateTime           @default(now()) @db.Timestamp(0)
+  users       users              @relation(fields: [created_by], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "opportunities_ibfk_1")
+
+  @@index([created_by], map: "created_by")
+}
+
+model posts {
+  id         String            @id @db.VarChar(36)
+  author_id  String            @db.VarChar(36)
+  content    String            @db.Text
+  media      String?           @db.LongText
+  media_type posts_media_type?
+  likes      Int               @default(0)
+  comments   Int               @default(0)
+  is_draft   Boolean           @default(false)
+  created_at DateTime          @default(now()) @db.Timestamp(0)
+  updated_at DateTime          @default(now()) @db.Timestamp(0)
+  users      users             @relation(fields: [author_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "posts_ibfk_1")
+
+  @@index([author_id], map: "author_id")
+}
+
+model settings {
+  id         Int      @id @default(autoincrement())
+  user_id    String   @unique(map: "user_id") @db.VarChar(36)
+  data       String   @db.LongText
+  updated_at DateTime @default(now()) @db.Timestamp(0)
+  users      users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "settings_ibfk_1")
+}
+
+model users {
+  id                                   String          @id @db.VarChar(36)
+  email                                String          @unique(map: "email") @db.VarChar(255)
+  password_hash                        String?         @db.VarChar(255)
+  artist_name                          String          @db.VarChar(255)
+  real_name                            String?         @db.VarChar(255)
+  username                             String          @unique(map: "username") @db.VarChar(100)
+  user_type                            users_user_type @default(artist)
+  avatar                               String?         @db.Text
+  banner                               String?         @db.Text
+  bio                                  String?         @db.Text
+  location                             String?         @db.VarChar(255)
+  gender                               String?         @db.VarChar(50)
+  about                                String?         @db.LongText
+  specialties                          String?         @db.LongText
+  social_links                         String?         @db.LongText
+  provider                             users_provider  @default(email)
+  provider_id                          String?         @db.VarChar(255)
+  followers_count                      Int             @default(0)
+  following_count                      Int             @default(0)
+  works_count                          Int             @default(0)
+  posts_count                          Int             @default(0)
+  views                                Int             @default(0)
+  created_at                           DateTime        @default(now()) @db.Timestamp(0)
+  updated_at                           DateTime        @default(now()) @db.Timestamp(0)
+  bookmarks                            bookmarks[]
+  comments                             comments[]
+  events                               events[]
+  follows_follows_follower_idTousers   follows[]       @relation("follows_follower_idTousers")
+  follows_follows_following_idTousers  follows[]       @relation("follows_following_idTousers")
+  likes                                likes[]
+  messages_messages_sender_idTousers   messages[]      @relation("messages_sender_idTousers")
+  messages_messages_receiver_idTousers messages[]      @relation("messages_receiver_idTousers")
+  opportunities                        opportunities[]
+  posts                                posts[]
+  settings                             settings?
+  works                                works[]
+  work_views                           work_views[]
+}
+
+model works {
+  id          String        @id @db.VarChar(36)
+  title       String        @db.VarChar(255)
+  cover       String?       @db.Text
+  artist_id   String        @db.VarChar(36)
+  category    String?       @db.VarChar(100)
+  tags        String?       @db.LongText
+  pages       Int           @default(0)
+  likes       Int           @default(0)
+  views       Int           @default(0)
+  description String?       @db.Text
+  type        works_type    @default(post)
+  status      works_status? @default(Em_andamento)
+  is_draft    Boolean       @default(false)
+  created_at  DateTime      @default(now()) @db.Timestamp(0)
+  updated_at  DateTime      @default(now()) @db.Timestamp(0)
+  chapters    chapters[]
+  users       users         @relation(fields: [artist_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "works_ibfk_1")
+  views_by     work_views[]
+
+  @@index([artist_id], map: "artist_id")
+}
+
+model work_views {
+  id         Int      @id @default(autoincrement())
+  user_id    String   @db.VarChar(36)
+  work_id    String   @db.VarChar(36)
+  viewed_at  DateTime @default(now()) @db.Timestamp(0)
+  users      users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  works      works    @relation(fields: [work_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@unique([user_id, work_id], map: "unique_work_view")
+  @@index([work_id], map: "work_id")
+}
+
+enum bookmarks_target_type {
+  work
+  post
+  chapter
+}
+
+enum comments_target_type {
+  work
+  post
+  chapter
+}
+
+enum likes_target_type {
+  work
+  post
+  comment
+}
+
+enum opportunities_type {
+  Vaga
+  Edital
+  Concurso
+}
+
+enum messages_type {
+  text
+  image
+  voice
+}
+
+enum posts_media_type {
+  image
+  video
+}
+
+enum users_user_type {
+  artist
+  fan
+}
+
+enum works_type {
+  serial
+  post
+}
+
+enum users_provider {
+  email
+  google
+  instagram
+  twitter
+}
+
+enum works_status {
+  Em_andamento @map("Em andamento")
+  Conclu_da    @map("Concluída")
+  Hiato
+}
