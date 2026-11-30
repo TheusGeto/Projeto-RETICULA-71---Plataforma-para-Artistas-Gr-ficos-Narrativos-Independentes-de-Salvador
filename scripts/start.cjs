@@ -25,8 +25,8 @@ async function waitFor(url, service) {
   throw new Error('O serviço não ficou pronto. Consulte os arquivos em .runtime.');
 }
 (async()=>{
-  const backend = path.join(root,'axelab-backend');
-  const frontend = path.join(root,'axelab-frontend');
+  const backend = path.join(root,'reticula71-backend');
+  const frontend = path.join(root,'reticula71-frontend');
   const env = require(path.join(backend,'node_modules/dotenv')).config({path:path.join(backend,'.env'),quiet:true}).parsed || {};
   const url = new URL(env.DATABASE_URL);
   if(url.pathname !== '/reticula71_db') throw new Error('O iniciador exige reticula71_db para preservar o banco AxéLab.');

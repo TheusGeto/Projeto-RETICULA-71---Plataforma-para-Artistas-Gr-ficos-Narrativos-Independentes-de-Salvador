@@ -7,4 +7,4 @@ generated/
 *.log
 *.sql.backup
 .runtime/
-axelab-backend/tmp/
+reticula71-backend/tmp/

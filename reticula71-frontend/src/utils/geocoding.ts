@@ -24,7 +24,7 @@ export async function geocodifyAddress(address: string): Promise<GeocodeResult> 
       `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(fullAddress)}&limit=1`,
       {
         headers: {
-          'User-Agent': 'AxeLab-App'
+          'User-Agent': 'reticula71-App'
         }
       }
     );
@@ -41,7 +41,7 @@ export async function geocodifyAddress(address: string): Promise<GeocodeResult> 
         `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`,
         {
           headers: {
-            'User-Agent': 'AxeLab-App'
+            'User-Agent': 'reticula71-App'
           }
         }
       );

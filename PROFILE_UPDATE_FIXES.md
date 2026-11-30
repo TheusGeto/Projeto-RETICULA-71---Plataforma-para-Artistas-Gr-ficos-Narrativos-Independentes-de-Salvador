@@ -6,7 +6,7 @@
 
 ## FIX #1: Backend Data Update Logic (CRITICAL)
 
-**File:** `axelab-backend/src/routes/data.ts`  
+**File:** `reticula71-backend/src/routes/data.ts`  
 **Lines:** 109-139  
 **Severity:** 🔴 CRITICAL
 
@@ -153,7 +153,7 @@ router.put('/users/:id', authenticate, async (req: AuthenticatedRequest, res) =>
 
 ## FIX #2: EditProfile Form Pre-population (CRITICAL)
 
-**File:** `axelab-frontend/src/components/EditProfile.tsx`  
+**File:** `reticula71-frontend/src/components/EditProfile.tsx`  
 **Lines:** 38-60  
 **Severity:** 🔴 CRITICAL
 
@@ -212,7 +212,7 @@ const [socialLinks, setSocialLinks] = useState<SocialLinks>(
 
 ## FIX #3: Image Upload File Size Validation (CRITICAL)
 
-**File:** `axelab-frontend/src/components/EditProfile.tsx`  
+**File:** `reticula71-frontend/src/components/EditProfile.tsx`  
 **Lines:** 65-77  
 **Severity:** 🔴 CRITICAL
 
@@ -305,7 +305,7 @@ const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, type: 'avatar
 
 ## FIX #4: Backend Error Handling (HIGH)
 
-**File:** `axelab-backend/src/routes/data.ts`  
+**File:** `reticula71-backend/src/routes/data.ts`  
 **Lines:** 137  
 **Severity:** 🟠 HIGH
 
@@ -367,7 +367,7 @@ Generic error messages don't help debug issues.
 
 ## FIX #5: EditProfile Complete State Management
 
-**File:** `axelab-frontend/src/components/EditProfile.tsx`  
+**File:** `reticula71-frontend/src/components/EditProfile.tsx`  
 **Lines:** 25-60  
 **Severity:** 🟡 MEDIUM
 
@@ -419,7 +419,7 @@ The `about` field textarea should also validate input similar to bio.
 
 ## FIX #6: App.tsx Backend Field Name Mapping (MINOR)
 
-**File:** `axelab-frontend/src/App.tsx`  
+**File:** `reticula71-frontend/src/App.tsx`  
 **Lines:** 313-324  
 **Severity:** 🟡 MEDIUM
 

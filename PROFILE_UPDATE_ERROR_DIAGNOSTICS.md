@@ -18,7 +18,7 @@ This guide helps identify what error message means and what is causing it.
 **Likely causes:**
 1. **Network error** - Backend not responding
    - Check: Is backend running on port 3000?
-   - Check: `npm run dev` in axelab-backend folder
+   - Check: `npm run dev` in reticula71-backend folder
    - Check: Network tab in DevTools shows 404 or connection refused
 
 2. **Authentication error** - Token is invalid/expired
@@ -190,7 +190,7 @@ if (req.userId !== id) {
 **Check:**
 1. Are you logged in as the correct user?
 2. Did token get corrupted?
-3. Test: Check localStorage.getItem('@Axelab:token') in DevTools Console
+3. Test: Check localStorage.getItem('@reticula71:token') in DevTools Console
 
 ---
 
@@ -207,7 +207,7 @@ if (req.userId !== id) {
 **Check:**
 ```javascript
 // In DevTools Console, run:
-localStorage.getItem('@Axelab:token')
+localStorage.getItem('@reticula71:token')
 // Should return: eyJhbGciOiJIUzI1NiIs... (long string)
 // If it returns: null, you need to log in again
 ```
@@ -334,10 +334,10 @@ SELECT id, social_links FROM users WHERE username = 'your_username';
 // In DevTools Console:
 
 // Check stored user data
-JSON.parse(localStorage.getItem('axelab_current_user'))
+JSON.parse(localStorage.getItem('reticula71_current_user'))
 
 // Check if token exists
-localStorage.getItem('@Axelab:token')
+localStorage.getItem('@reticula71:token')
 
 // Manually check the payload being sent (in browser):
 // Add logging to EditProfile.tsx handleSave():
@@ -348,7 +348,7 @@ console.log('Payload being sent:', updatedUser);
 
 ```javascript
 // In DevTools Console, clear token to simulate auth error:
-localStorage.removeItem('@Axelab:token');
+localStorage.removeItem('@reticula71:token');
 // Try to save profile → should get 401 error
 
 // Add very large data to simulate size error:

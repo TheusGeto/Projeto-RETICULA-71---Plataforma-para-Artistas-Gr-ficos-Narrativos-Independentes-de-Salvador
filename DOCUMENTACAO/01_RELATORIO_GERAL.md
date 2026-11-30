@@ -39,14 +39,14 @@ Versões dos lockfiles/manifests dos subprojetos. O ambiente de verificação us
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `axelab-frontend/src/components/` | Telas, modais, navegação e primitivas UI |
-| `axelab-frontend/src/services/`, `src/utils/` | Acesso REST, interações, DMs e geocodificação |
-| `axelab-frontend/src/styles/`, `src/assets/` | CSS editorial, layouts e imagens de identidade |
-| `axelab-frontend/vite.config.ts` | Servidor dev, proxy e plugin React |
-| `axelab-backend/src/server.ts` | Express, middleware, saúde e montagem de roteadores |
-| `axelab-backend/src/routes/` | Handlers de auth, dados sociais/editoriais e módulos criativos |
-| `axelab-backend/prisma/` | Schema e migrations |
-| `axelab-backend/scripts/`, `tmp/` | Smoke HTTP e script pontual de comentário |
+| `reticula71-frontend/src/components/` | Telas, modais, navegação e primitivas UI |
+| `reticula71-frontend/src/services/`, `src/utils/` | Acesso REST, interações, DMs e geocodificação |
+| `reticula71-frontend/src/styles/`, `src/assets/` | CSS editorial, layouts e imagens de identidade |
+| `reticula71-frontend/vite.config.ts` | Servidor dev, proxy e plugin React |
+| `reticula71-backend/src/server.ts` | Express, middleware, saúde e montagem de roteadores |
+| `reticula71-backend/src/routes/` | Handlers de auth, dados sociais/editoriais e módulos criativos |
+| `reticula71-backend/prisma/` | Schema e migrations |
+| `reticula71-backend/scripts/`, `tmp/` | Smoke HTTP e script pontual de comentário |
 | `scripts/start.cjs`, scripts da raiz | Inicialização e parada local para Windows |
 | `AGENTS.md`, `CONTEXTO_RETICULA71.md`, `LEIA-ME_RETICULA71.md` | Orientações, histórico técnico e guia local |
 

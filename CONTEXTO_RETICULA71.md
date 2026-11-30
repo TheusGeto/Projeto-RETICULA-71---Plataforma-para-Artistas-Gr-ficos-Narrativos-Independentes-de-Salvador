@@ -20,7 +20,7 @@ Este resumo prevalece sobre descrições históricas de ausência de implementa�
 
 - **Autorização:** Matheus autorizou implementar o MVP, reformular visual, criar banco separado com cópia dos dados e abrir automaticamente no navegador. Adotados Projetos separados de Obras (vínculo opcional 1:1) e Chamados próprios vinculados ao Projeto. Execução local e privada.
 - **Feedback visual:** a primeira direção foi rejeitada por ser minimalista/genérica. A segunda usa as duas logos PNG entregues por Matheus, sem recriação, em src/assets/reticula-logo.png e reticula-symbol.png. Base off-white/carvão, coral e verde ácido presentes, azul #1E4E8C e amarelo #D9A404 como apoio; retículas, cartazes, marcações de impressão, sombras deslocadas e linguagem da cena criativa de Salvador. Ícones sociais autorais reaproveitados e navegação em SVG própria. Não criar conteúdo fictício para parecer ativo.
-- **Banco real:** MariaDB 10.4.32 do XAMPP, provider MySQL no Prisma. Original axelab preservado; reticula71_db criado e importado. Comparadas contagens das 14 tabelas antes das migrations: 6 usuários, 7 obras, 7 capítulos, 3 posts, 7 comentários, 7 mensagens, 8 likes, 4 bookmarks, 1 follow, 1 evento, 0 oportunidades, 2 settings, 1 work_view e 1 migration. Essa é a baseline da cópia, não contagem futura.
+- **Banco real:** MariaDB 10.4.32 do XAMPP, provider MySQL no Prisma. Original reticula71 preservado; reticula71_db criado e importado. Comparadas contagens das 14 tabelas antes das migrations: 6 usuários, 7 obras, 7 capítulos, 3 posts, 7 comentários, 7 mensagens, 8 likes, 4 bookmarks, 1 follow, 1 evento, 0 oportunidades, 2 settings, 1 work_view e 1 migration. Essa é a baseline da cópia, não contagem futura.
 - **Preservação:** C:/Users/Mathe/reticula71-backups/pre-transformacao-20261021/ contém source, configuração privada anterior, dump lógico e cópia fria dos arquivos MySQL. SHA256 do dump: 564f60ff8846677ae3ca18fa9954991d56a80c342b422aefdaa1992382e9606e. Git local inicializado com commit da base antes das alterações extensas; sem publicação remota.
 - **Migrations:** 202610210001_reticula71 cria projects, collaboration_calls, collaboration_interests, notifications e radar_interests; adiciona coordenadas/local, amplia mídia e reconcilia work_views. 202610210002_event_image amplia imagem de evento para LongText. Aplicadas somente no banco novo; Prisma 5.22 regenerado. DDL retirado da rota de visualização.
 - **Backend novo:** src/routes/creative.ts implementa Projetos, Chamados, interesse único por conta/chamado, aceite/recusa, equipe derivada de aceites, notificações e interesses do Radar. Edição somente pelo proprietário; artista exigido para projetos/interesses/obras. Colaborador aceito não ganha edição automática. auth.ts permite alteração de email/senha com senha atual. JWT local aleatório em configuração privada. API vinculada a loopback e CORS local.
@@ -128,17 +128,17 @@ Protótipo citado nos documentos: https://www.figma.com/make/6pDvhfF7biDJwOV3swK
 
 | Local | Responsabilidade constatada |
 | --- | --- |
-| `axelab-frontend/src/App.tsx` | Tipos User/Work/Chapter/Post, sessão, seleção de telas e callbacks de publicação/perfil. |
-| `axelab-frontend/src/main.tsx` | Inicialização React, BrowserRouter e import de `styles/globals.css`. |
-| `axelab-frontend/src/services/api.ts` | Chamadas REST via fetch, base fixa `http://localhost:3000/api`, token Bearer. |
-| `axelab-frontend/src/components` | Telas de acesso, Home, perfil, publicação, Reader, Explore, busca, DMs, notificações e configurações. |
-| `axelab-frontend/src/utils` | Integração de interações/mensagens e geocodificação. |
-| `axelab-backend/src/server.ts` | Express, CORS, JSON/urlencoded com limite de 25 MB, `/api/auth` e `/api`. |
-| `axelab-backend/src/routes/auth.ts` | Cadastro, login e `/me`, bcrypt e JWT. |
-| `axelab-backend/src/routes/data.ts` | Rotas de dados, autenticação e mapeamento dos modelos para contratos do frontend. |
-| `axelab-backend/prisma/schema.prisma` | Schema MySQL ativo, gerador `prisma-client-js`. |
-| `axelab-backend/prisma/migrations` | Uma migration inicial `20260511123314_add_profile_fields`, que cria as tabelas da base. |
-| `axelab-backend/generated/prisma` | Cliente legado gerado em Prisma 7.8, não importado pelas rotas atuais. |
+| `reticula71-frontend/src/App.tsx` | Tipos User/Work/Chapter/Post, sessão, seleção de telas e callbacks de publicação/perfil. |
+| `reticula71-frontend/src/main.tsx` | Inicialização React, BrowserRouter e import de `styles/globals.css`. |
+| `reticula71-frontend/src/services/api.ts` | Chamadas REST via fetch, base fixa `http://localhost:3000/api`, token Bearer. |
+| `reticula71-frontend/src/components` | Telas de acesso, Home, perfil, publicação, Reader, Explore, busca, DMs, notificações e configurações. |
+| `reticula71-frontend/src/utils` | Integração de interações/mensagens e geocodificação. |
+| `reticula71-backend/src/server.ts` | Express, CORS, JSON/urlencoded com limite de 25 MB, `/api/auth` e `/api`. |
+| `reticula71-backend/src/routes/auth.ts` | Cadastro, login e `/me`, bcrypt e JWT. |
+| `reticula71-backend/src/routes/data.ts` | Rotas de dados, autenticação e mapeamento dos modelos para contratos do frontend. |
+| `reticula71-backend/prisma/schema.prisma` | Schema MySQL ativo, gerador `prisma-client-js`. |
+| `reticula71-backend/prisma/migrations` | Uma migration inicial `20260511123314_add_profile_fields`, que cria as tabelas da base. |
+| `reticula71-backend/generated/prisma` | Cliente legado gerado em Prisma 7.8, não importado pelas rotas atuais. |
 
 A navegação principal depende de estado `currentScreen` e callbacks no App, embora exista BrowserRouter. Não há rotas de página completas para cada tela. Links públicos/deep links não podem ser presumidos funcionais só porque existe uma tela de compartilhamento.
 
@@ -195,7 +195,7 @@ Os itens abaixo registram o diagnóstico original. T09 e T10 receberam correçõ
 | ID | Divergência/evidência | Consequência e tratamento futuro |
 | --- | --- | --- |
 | T01 | Documentos antigos citam PostgreSQL/MongoDB; schema e dependências atuais usam MySQL/Prisma. | Preservar MySQL, já alinhado aos planos Retícula. Não migrar por referência histórica. |
-| T02 | SQL avulso começa com `REATE DATABASE`, usa `axelab`, campos JSON e omite campos de perfil/work_views. Documentação menciona `axelab_db`; MVP propõe `reticula71_db`. | Não executar o SQL como fonte atual. Confirmar banco-alvo, cópia de dados e baseline antes de qualquer migração. |
+| T02 | SQL avulso começa com `REATE DATABASE`, usa `reticula71`, campos JSON e omite campos de perfil/work_views. Documentação menciona `reticula71_db`; MVP propõe `reticula71_db`. | Não executar o SQL como fonte atual. Confirmar banco-alvo, cópia de dados e baseline antes de qualquer migração. |
 | T03 | Migration disponível não cria `work_views`; schema fonte contém o modelo; cliente instalado não o contém. `POST /works/:id/views` cria a tabela com SQL em tempo de requisição. | Drift entre fontes. Conferir banco real e planejar migration, geração do cliente e retirada do DDL da rota, com aprovação. |
 | T04 | Há cliente legado Prisma 7.8 em generated/prisma, mas runtime/manifests usam 5.22. | Não confundir artefato gerado com arquitetura em uso. Limpeza ou upgrade é tarefa separada. |
 | T05 | Histórico sugeriu tanto estender obras/oportunidades como criar projects/collaboration_calls. Não há implementação desses módulos. | Decisão arquitetural pendente: confirmar modelo de Projeto/Obra e Chamado/Candidatura antes de schema/API. |
@@ -361,7 +361,7 @@ Em cada próxima tarefa, atualizar este registro e o status dos módulos/pendên
 
 - Autorização: Matheus pediu para começar a transformação; iniciada pela correção dos problemas já diagnosticados, preservando stack e arquitetura.
 - Reproduzidos os três erros TypeScript originais antes da correção.
-- Alterados `axelab-frontend/src/App.tsx` e `axelab-frontend/src/components/Reader.tsx`: removido callback de comentário que acessava contador inexistente, mantendo atualização local após resposta da API; seletor passa a listar capítulos reais e rejeita índice inválido.
+- Alterados `reticula71-frontend/src/App.tsx` e `reticula71-frontend/src/components/Reader.tsx`: removido callback de comentário que acessava contador inexistente, mantendo atualização local após resposta da API; seletor passa a listar capítulos reais e rejeita índice inválido.
 - Backup anterior às alterações em `C:/Users/Mathe/.codex/visualizations/2026/10/13/01a135af-59d2-72b1-b7d3-974086fdb935/backup-estabilizacao-20261021/`, contendo App.tsx, Reader.tsx e este contexto. A pasta ainda não possui Git; antes de alterações extensas, estabelecer versionamento e backup completo.
 - Solicitada confirmação para Projeto separado de Obra e Chamados próprios vinculados ao projeto, além da escolha entre cópia dos dados atuais ou dados de demonstração em banco separado. Aguardando resposta; nenhuma dessas decisões foi aplicada.
 - Backend, schema, migrations, dependências, banco e identidade visual não foram alterados nesta etapa.

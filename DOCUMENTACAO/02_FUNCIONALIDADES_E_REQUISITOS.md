@@ -2,7 +2,7 @@
 
 **Legenda.** **IMPLEMENTADO E FUNCIONAL (F)** indica caminho integrado encontrado no código. O histórico de execução e os limites da verificação atual estão nos arquivos 07 e 09. **IMPLEMENTADO PARCIALMENTE (P)** indica integração ou cobertura incompleta. **APENAS INTERFACE/MOCK (M)** representa uma simulação ou interface sem persistência. **PLANEJADO OU AUSENTE (A)** indica capacidade sem fluxo ativo encontrado.
 
-FE = `axelab-frontend/src/components/`, exceto App e utilitários indicados. BE = `axelab-backend/src/routes/`. Os endpoints da tabela têm prefixo `/api`. A enumeração é também a especificação dos requisitos funcionais observados ou explicitamente sinalizados como lacunas.
+FE = `reticula71-frontend/src/components/`, exceto App e utilitários indicados. BE = `reticula71-backend/src/routes/`. Os endpoints da tabela têm prefixo `/api`. A enumeração é também a especificação dos requisitos funcionais observados ou explicitamente sinalizados como lacunas.
 
 | RF e funcionalidade | Quem e como | FE | BE e endpoints | Dados | Status e limite |
 | --- | --- | --- | --- | --- | --- |

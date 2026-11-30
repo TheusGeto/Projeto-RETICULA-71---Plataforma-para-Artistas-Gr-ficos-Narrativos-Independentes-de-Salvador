@@ -7,14 +7,14 @@ Auditoria de **11/11/2026**, horário de referência America/Sao_Paulo. Branch `
 O primeiro `git status --short` identificou 41 caminhos rastreados modificados e 22 entradas não rastreadas (o Git agrupa diretórios). Entre os rastreados estão `AGENTS.md`, `CONTEXTO_RETICULA71.md`, schema Prisma, server e rotas auth/data, além de `index.html`, App, main, vite.config, telas e utilitários do frontend. As entradas não rastreadas incluíam:
 
 - `Iniciar Reticula 71.cmd`, `Parar Reticula 71.ps1`, `LEIA-ME_RETICULA71.md` e `scripts/`.
-- `axelab-backend/src/routes/creative.ts`, `axelab-backend/scripts/` e as duas pastas de migrations de outubro.
+- `reticula71-backend/src/routes/creative.ts`, `reticula71-backend/scripts/` e as duas pastas de migrations de outubro.
 - Logos e símbolos Retícula em PNG e SVG, componentes AppBar, Brand, CreativeHub, SectionHeading e SignupFrame, e cinco arquivos `reticula*.css`.
 
 Os estados pré-existentes integram a evidência atual. O hash identifica a base Git, não uma versão imutável dos arquivos locais.
 
 ## Matriz de evidências
 
-Caminhos de backend abaixo são relativos a `axelab-backend/`, e os de frontend, a `axelab-frontend/`.
+Caminhos de backend abaixo são relativos a `reticula71-backend/`, e os de frontend, a `reticula71-frontend/`.
 
 | Funcionalidade | Status | Arquivo/evidência | Observação |
 | --- | --- | --- | --- |

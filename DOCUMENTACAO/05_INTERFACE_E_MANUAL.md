@@ -1,6 +1,6 @@
 # Interface e manual
 
-Guia derivado das telas montadas em `axelab-frontend/src/App.tsx` e dos respectivos handlers. No desktop, a barra lateral reúne seções e a superior concentra busca, mensagens, notificações e saída. No celular, a barra inferior dá acesso às seções principais e a barra superior preserva atalhos. As grades e formulários são adaptados por CSS. A verificação visual desta cópia ficou pendente.
+Guia derivado das telas montadas em `reticula71-frontend/src/App.tsx` e dos respectivos handlers. No desktop, a barra lateral reúne seções e a superior concentra busca, mensagens, notificações e saída. No celular, a barra inferior dá acesso às seções principais e a barra superior preserva atalhos. As grades e formulários são adaptados por CSS. A verificação visual desta cópia ficou pendente.
 
 ## Telas e navegação
 

@@ -7,7 +7,7 @@ import { mapUser } from './data';
 
 const router = Router();
 const prisma = new PrismaClient();
-const JWT_SECRET = process.env.JWT_SECRET || 'chave-secreta-axelab-temporaria';
+const JWT_SECRET = process.env.JWT_SECRET || 'chave-secreta-reticula71-temporaria';
 
 const authenticate = (req: any, res: any, next: any) => {
   const authHeader = req.headers.authorization;

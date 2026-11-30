@@ -87,42 +87,42 @@
 ## 🔴 CRITICAL BUGS AT A GLANCE
 
 ### Bug #1: Backend Data Loss 🔴 CRITICAL
-- **File:** `axelab-backend/src/routes/data.ts`
+- **File:** `reticula71-backend/src/routes/data.ts`
 - **Lines:** 120-132
 - **Problem:** `field ?? undefined` deletes user data
 - **Impact:** Any profile update can lose existing data
 - **Fix:** Only update fields explicitly provided
 
 ### Bug #2: Form Not Pre-populated 🔴 CRITICAL
-- **File:** `axelab-frontend/src/components/EditProfile.tsx`
+- **File:** `reticula71-frontend/src/components/EditProfile.tsx`
 - **Lines:** 38-60
 - **Problem:** Form initialized empty, hides user data
 - **Impact:** User doesn't see what data exists, can delete it
 - **Fix:** Initialize state with user data values
 
 ### Bug #3: Image Upload Timeout 🔴 CRITICAL
-- **File:** `axelab-frontend/src/components/EditProfile.tsx`
+- **File:** `reticula71-frontend/src/components/EditProfile.tsx`
 - **Lines:** 65-77
 - **Problem:** Large base64 strings from image conversion
 - **Impact:** Large image uploads timeout/crash
 - **Fix:** Validate file size before conversion
 
 ### Bug #4: Generic Error Messages 🟠 HIGH
-- **File:** `axelab-backend/src/routes/data.ts`
+- **File:** `reticula71-backend/src/routes/data.ts`
 - **Line:** 137
 - **Problem:** All errors return same generic message
 - **Impact:** Can't debug what went wrong
 - **Fix:** Return specific error codes and details
 
 ### Bug #5: No Input Validation 🟠 HIGH
-- **File:** `axelab-backend/src/routes/data.ts`
+- **File:** `reticula71-backend/src/routes/data.ts`
 - **Lines:** 110-115
 - **Problem:** No validation before database update
 - **Impact:** Invalid data can corrupt database
 - **Fix:** Add field validation
 
 ### Bug #6: Missing Character Limits 🟡 MEDIUM
-- **File:** `axelab-frontend/src/components/EditProfile.tsx`
+- **File:** `reticula71-frontend/src/components/EditProfile.tsx`
 - **Line:** ~450
 - **Problem:** About field has no size limit
 - **Impact:** Unlimited text could be sent
@@ -190,7 +190,7 @@
 ## 📂 FILE MODIFICATION SUMMARY
 
 ### Backend Files (3 sections to fix)
-**File:** `axelab-backend/src/routes/data.ts`
+**File:** `reticula71-backend/src/routes/data.ts`
 
 | Lines | Issue | Fix # | Time |
 |-------|-------|-------|------|
@@ -199,7 +199,7 @@
 | 110-115 | No validation | FIX #5 | 20 min |
 
 ### Frontend Files (3 sections to fix)
-**File:** `axelab-frontend/src/components/EditProfile.tsx`
+**File:** `reticula71-frontend/src/components/EditProfile.tsx`
 
 | Lines | Issue | Fix # | Time |
 |-------|-------|-------|------|
@@ -207,13 +207,13 @@
 | 65-77 | Image size not validated | FIX #3 | 15 min |
 | ~450 | No char limit | FIX #6 | 5 min |
 
-**File:** `axelab-frontend/src/App.tsx`
+**File:** `reticula71-frontend/src/App.tsx`
 
 | Lines | Issue | Fix # | Time |
 |-------|-------|-------|------|
 | 313-324 | Field mapping | FIX #6 | 5 min |
 
-**File:** `axelab-frontend/src/services/api.ts`
+**File:** `reticula71-frontend/src/services/api.ts`
 
 | Status | | |
 |--------|---|---|
@@ -340,7 +340,7 @@ All of these should be true after implementation:
 
 1. Open `PROFILE_UPDATE_FIXES.md`
 2. Read FIX #1 (most critical)
-3. Apply the code change to `axelab-backend/src/routes/data.ts` lines 109-139
+3. Apply the code change to `reticula71-backend/src/routes/data.ts` lines 109-139
 4. Repeat for FIX #2, #3, etc.
 5. Run the testing checklist
 6. Deploy

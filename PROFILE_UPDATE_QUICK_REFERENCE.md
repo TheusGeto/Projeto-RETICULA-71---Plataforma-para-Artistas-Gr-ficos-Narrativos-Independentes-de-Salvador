@@ -281,12 +281,12 @@ c:\Users\Mathe\OneDrive\Documentos\AxéLab\
 Source Files to Modify:
 
 Backend:
-└── axelab-backend/
+└── reticula71-backend/
     └── src/routes/
         └── data.ts (Lines 109-139, 137, 110-115)
 
 Frontend:
-└── axelab-frontend/
+└── reticula71-frontend/
     ├── src/
     │   ├── App.tsx (Lines 313-324)
     │   ├── services/

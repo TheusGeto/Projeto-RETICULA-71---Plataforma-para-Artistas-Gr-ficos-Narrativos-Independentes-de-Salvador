@@ -1,6 +1,6 @@
 # Banco de dados
 
-O schema ativo é `axelab-backend/prisma/schema.prisma`, provider MySQL, URL obtida de `DATABASE_URL` e gerador `prisma-client-js`. As rotas importam `@prisma/client`. O cliente em `generated/prisma` é legado. O nome configurado, extraído isoladamente da URL no ambiente local, é **reticula71_db**. A tentativa de consultar metadados falhou na inicialização do cliente, portanto a existência física, a versão em execução e a situação das migrations ficaram sem confirmação nesta rodada. O contexto de 21/10 registra MariaDB 10.4.32 e a aplicação das migrations no clone.
+O schema ativo é `reticula71-backend/prisma/schema.prisma`, provider MySQL, URL obtida de `DATABASE_URL` e gerador `prisma-client-js`. As rotas importam `@prisma/client`. O cliente em `generated/prisma` é legado. O nome configurado, extraído isoladamente da URL no ambiente local, é **reticula71_db**. A tentativa de consultar metadados falhou na inicialização do cliente, portanto a existência física, a versão em execução e a situação das migrations ficaram sem confirmação nesta rodada. O contexto de 21/10 registra MariaDB 10.4.32 e a aplicação das migrations no clone.
 
 ## Dicionário do schema
 
@@ -364,14 +364,14 @@ Registro local de interesse em evento/oportunidade.
 
 ## Migrations e legado
 
-| Arquivo sob `axelab-backend/prisma/migrations/` | Efeito documentado |
+| Arquivo sob `reticula71-backend/prisma/migrations/` | Efeito documentado |
 | --- | --- |
 | `20260511123314_add_profile_fields/migration.sql` | Baseline relacional do AxéLab. Cria as tabelas originais, sem `work_views` e sem as cinco entidades de Retícula. |
 | `202610210001_reticula71/migration.sql` | Adiciona coordenadas e localização, amplia avatar/banner/capa, cria projetos/chamados/interesses/notificações/Radar, reconcilia `work_views` com `CREATE TABLE IF NOT EXISTS`. Uma tabela preexistente de mesmo nome precisa ser comparada em separado. |
 | `202610210002_event_image/migration.sql` | Amplia imagem do evento para `LONGTEXT`. |
 | `migration_lock.toml` | Provider da cadeia de migrations. |
 
-O SQL avulso histórico do AxéLab é descrito no contexto como destinado a `axelab`, com campos JSON e omissões de perfil/`work_views`. Na varredura desta cópia, os arquivos SQL localizados na árvore de fontes foram as três migrations. Os backups privados não fazem parte da entrega. A cadeia de migrations explica as diferenças entre baseline e schema atual, mas a validação do arquivo Prisma não verifica drift físico. O cliente gerado legado e a criação de `work_views` por requisição pertencem ao histórico. A rota atual usa SELECT seguido de INSERT parametrizados na tabela provisionada e atualiza contadores separadamente. Requisições concorrentes podem disputar a unicidade do par.
+O SQL avulso histórico do AxéLab é descrito no contexto como destinado a `reticula71`, com campos JSON e omissões de perfil/`work_views`. Na varredura desta cópia, os arquivos SQL localizados na árvore de fontes foram as três migrations. Os backups privados não fazem parte da entrega. A cadeia de migrations explica as diferenças entre baseline e schema atual, mas a validação do arquivo Prisma não verifica drift físico. O cliente gerado legado e a criação de `work_views` por requisição pertencem ao histórico. A rota atual usa SELECT seguido de INSERT parametrizados na tabela provisionada e atualiza contadores separadamente. Requisições concorrentes podem disputar a unicidade do par.
 
 ## Entidade-relacionamento
 

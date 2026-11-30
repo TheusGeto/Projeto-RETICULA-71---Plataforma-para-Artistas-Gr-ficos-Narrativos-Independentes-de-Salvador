@@ -21,9 +21,9 @@ Requisitos desta máquina: Node.js, dependências já instaladas nos dois subpro
 
 ## Banco e recuperação
 
-- Original preservado: `axelab`. Cópia de trabalho: `reticula71_db`.
+- Original preservado: `reticula71`. Cópia de trabalho: `reticula71_db`.
 - Backup anterior à transformação: `C:/Users/Mathe/reticula71-backups/pre-transformacao-20261021/`.
-- `source/`: fontes anteriores, sem dependências geradas. `backend.env`: configuração anterior, privada. `axelab.sql`: dump lógico completo do banco original. `mysql-cold/`: cópia dos arquivos do servidor parado. Não publicar nenhum desses arquivos.
+- `source/`: fontes anteriores, sem dependências geradas. `backend.env`: configuração anterior, privada. `reticula71.sql`: dump lógico completo do banco original. `mysql-cold/`: cópia dos arquivos do servidor parado. Não publicar nenhum desses arquivos.
 - O dump foi restaurado em um banco novo e as contagens das 14 tabelas foram comparadas antes de aplicar migrations. O banco novo recebeu migrations incrementais, sem apagar dados copiados.
 - Para voltar ao AxéLab, usar a cópia `source/` e a configuração privada anterior, em pasta separada; não sobrescrever o trabalho novo. Restaurar dump somente em banco vazio identificado explicitamente. Não executar DROP, reset ou imports sobre o original.
 - O XAMPP desta máquina apresentou assertion `slot` no I/O nativo do InnoDB. O iniciador utiliza `--innodb-use-native-aio=0`, sem editar a instalação global. Nenhum modo de recuperação forçada ou remoção de arquivos de dados foi usado.

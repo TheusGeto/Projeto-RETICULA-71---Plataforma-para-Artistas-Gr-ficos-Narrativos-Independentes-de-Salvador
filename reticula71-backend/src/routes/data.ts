@@ -5,7 +5,7 @@ import crypto from 'crypto';
 
 const router = Router();
 const prisma = new PrismaClient();
-const JWT_SECRET = process.env.JWT_SECRET || 'chave-secreta-axelab-temporaria';
+const JWT_SECRET = process.env.JWT_SECRET || 'chave-secreta-reticula71-temporaria';
 
 interface AuthenticatedRequest extends Request {
   userId?: string;

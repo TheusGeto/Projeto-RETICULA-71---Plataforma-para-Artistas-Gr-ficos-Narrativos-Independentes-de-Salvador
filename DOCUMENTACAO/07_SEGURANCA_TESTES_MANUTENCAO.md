@@ -4,9 +4,9 @@
 
 | Controle | Evidência |
 | --- | --- |
-| Login e senha | `axelab-backend/src/routes/auth.ts` aplica bcryptjs custo 10, comparação de hash, validações básicas, JWT com expiração de 7 dias e alteração de credenciais condicionada à senha atual |
+| Login e senha | `reticula71-backend/src/routes/auth.ts` aplica bcryptjs custo 10, comparação de hash, validações básicas, JWT com expiração de 7 dias e alteração de credenciais condicionada à senha atual |
 | Proteção e autorização | Bearer nas rotas indicadas em 04. `creative.ts` carrega conta e verifica papel/autoria em operações específicas. Perfil, configurações e obra têm checagens de titularidade |
-| Sessão local | `axelab-frontend/src/services/api.ts` usa token em localStorage. App recupera a sessão por /auth/me e remove o estado local no logout |
+| Sessão local | `reticula71-frontend/src/services/api.ts` usa token em localStorage. App recupera a sessão por /auth/me e remove o estado local no logout |
 | Minimização do DTO | `data.ts` usa mapUser para omitir email e nome civil de respostas públicas, reservando os campos à própria sessão. Senha em hash não integra o DTO |
 | Privacidade de DMs | `data.ts` restringe consultas aos participantes e respeita `settings.data.privacy.allowMessages` ao enviar nova mensagem |
 | Origem e rede | `server.ts` exige segredo de ambiente, permite origens locais na porta 5173 e escuta apenas em loopback. CORS restringe acesso de navegadores por origem |
@@ -29,14 +29,14 @@ Node 24.14.1 e npm 11.11.0. Os comandos usaram dependências já instaladas.
 
 | Diretório | Comando ou operação | Resultado |
 | --- | --- | --- |
-| axelab-backend | `node node_modules/typescript/bin/tsc --noEmit --pretty false` | Saída 0, sem diagnósticos |
-| axelab-frontend | `node node_modules/typescript/bin/tsc --noEmit --pretty false` | Saída 0, sem diagnósticos |
-| axelab-backend | `node node_modules/prisma/build/index.js validate` | Saída 0, schema válido |
-| axelab-frontend | `npm run build -- --outDir <pasta-temporária-externa>` | Saída 0. Vite 6.3.5, 1.696 módulos, JS principal 584,82 kB minificado / 165,37 kB gzip. Avisos de chunk >500 kB, base Browserslist desatualizada e saída externa não esvaziada |
-| axelab-backend | Node com Prisma, leitura de nome da URL e tentativa de `SELECT DATABASE(), VERSION()` | Nome configurado conferido como reticula71_db. `PrismaClientInitializationError`. Metadados de tabelas/migrations ficaram sem resultado |
+| reticula71-backend | `node node_modules/typescript/bin/tsc --noEmit --pretty false` | Saída 0, sem diagnósticos |
+| reticula71-frontend | `node node_modules/typescript/bin/tsc --noEmit --pretty false` | Saída 0, sem diagnósticos |
+| reticula71-backend | `node node_modules/prisma/build/index.js validate` | Saída 0, schema válido |
+| reticula71-frontend | `npm run build -- --outDir <pasta-temporária-externa>` | Saída 0. Vite 6.3.5, 1.696 módulos, JS principal 584,82 kB minificado / 165,37 kB gzip. Avisos de chunk >500 kB, base Browserslist desatualizada e saída externa não esvaziada |
+| reticula71-backend | Node com Prisma, leitura de nome da URL e tentativa de `SELECT DATABASE(), VERSION()` | Nome configurado conferido como reticula71_db. `PrismaClientInitializationError`. Metadados de tabelas/migrations ficaram sem resultado |
 | Ambos | Lint e testes unitários | Nenhum script lint/test nos manifests; nenhuma suíte de execução identificada nas fontes |
-| axelab-backend | `node scripts/smoke.cjs` | Lido, não executado nesta auditoria. Cria contas e conteúdo, testa HTTP e limpa registros. Requer API/banco de teste compatível |
-| axelab-backend | `tmp/test_comment.js` | Não executado. Script pontual de escrita, conforme AGENTS.md |
+| reticula71-backend | `node scripts/smoke.cjs` | Lido, não executado nesta auditoria. Cria contas e conteúdo, testa HTTP e limpa registros. Requer API/banco de teste compatível |
+| reticula71-backend | `tmp/test_comment.js` | Não executado. Script pontual de escrita, conforme AGENTS.md |
 | Navegador | Fluxos, responsividade e capturas | Não executados nesta rodada. Sem evidência visual atual |
 
 O contexto registra um smoke anterior com 44 verificações em 21/10 e inspeções anteriores no navegador. A auditoria presente não reproduziu esses resultados. Os avisos de build são dados da compilação, sem medição de latência ou desempenho percebido.

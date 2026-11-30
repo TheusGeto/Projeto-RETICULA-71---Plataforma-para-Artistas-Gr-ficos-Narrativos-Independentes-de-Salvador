@@ -30,8 +30,8 @@ O código sustenta um MVP com acesso por email, comunidade e publicação serial
 
 ## Fontes de evidência
 
-- Backend: `axelab-backend/src/server.ts`, `src/routes/auth.ts`, `src/routes/data.ts` e `src/routes/creative.ts`.
-- Persistência: `axelab-backend/prisma/schema.prisma`, `prisma/migrations/` e `scripts/smoke.cjs` no backend.
-- Frontend: `axelab-frontend/src/App.tsx`, `src/services/api.ts`, `src/components/`, `src/utils/`, `src/styles/` e `vite.config.ts`.
+- Backend: `reticula71-backend/src/server.ts`, `src/routes/auth.ts`, `src/routes/data.ts` e `src/routes/creative.ts`.
+- Persistência: `reticula71-backend/prisma/schema.prisma`, `prisma/migrations/` e `scripts/smoke.cjs` no backend.
+- Frontend: `reticula71-frontend/src/App.tsx`, `src/services/api.ts`, `src/components/`, `src/utils/`, `src/styles/` e `vite.config.ts`.
 - Ambiente e histórico: lockfiles dos dois subprojetos, `scripts/start.cjs`, `LEIA-ME_RETICULA71.md`, `AGENTS.md` e `CONTEXTO_RETICULA71.md`.
 - A fonte auditada inclui mudanças locais preexistentes. Confira 09 antes de usar o hash Git como identificador da implementação demonstrada.
