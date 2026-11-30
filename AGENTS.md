@@ -17,7 +17,7 @@ A Retícula 71 centraliza a jornada de criadores independentes de narrativas vis
 
 Reaproveite o AxéLab de forma incremental. As prioridades são estabilizar a base, aplicar a identidade Retícula 71, implementar Projetos e Chamados de Colaboração e integrá-los a publicação, mensagens e Radar. Jornada Criativa deve ser enxuta e posterior ao caminho principal. Não transforme o TCC em uma reconstrução completa.
 
-O diagnóstico inicial foi concluído em 13/10/2026. A tarefa que criou estes arquivos autorizou somente documentação; ela não autoriza rebranding, correções funcionais, migrations, criação de banco, deploy ou implementação dos módulos. Em tarefas futuras, execute o escopo solicitado por Matheus respeitando as decisões pendentes no contexto.
+O diagnóstico inicial foi concluído em 13/10/2026. Em 21/10, Matheus autorizou implementar o MVP, a modelagem proposta de Projetos/Obras/Chamados e banco separado com cópia dos dados. Execução local e privada; deploy público é etapa própria. Consulte o estado atual no contexto antes de repetir operações.
 
 ## Tecnologias e compatibilidade
 
@@ -37,7 +37,7 @@ Preserve contratos da API, IDs, relações, enums e dados existentes durante alt
 ## Banco de dados e arquivos sensíveis
 
 1. Antes de mudar o banco, identifique o ambiente e o banco-alvo, confira schema/migrations/estado real, prepare backup verificável e plano de retorno.
-2. O nome `reticula71_db` é uma intenção histórica, ainda não executada nem confirmada nesta cópia. Peça confirmação sobre criar banco separado e sobre copiar dados antes dessa etapa. Não renomeie ou substitua o banco original silenciosamente.
+2. O banco reticula71_db foi criado em 21/10/2026 com cópia verificada de axelab, conforme autorização. O original e backups externos foram preservados. Não repetir o clone ou aplicar migrations ao original.
 3. Não execute `migrate reset`, `db push --accept-data-loss`, DROP/TRUNCATE, exclusões em massa ou imports destrutivos sem autorização específica e backup adequado.
 4. Não aplique cegamente o SQL histórico nem a migration inicial em um banco existente. Há divergências registradas no contexto.
 5. Mudanças aprovadas devem usar migrations revisáveis e preservar dados. Não repita o padrão existente de criar tabelas dentro de uma requisição HTTP.
@@ -47,7 +47,7 @@ Preserve contratos da API, IDs, relações, enums e dados existentes durante alt
 ## Ordem de desenvolvimento
 
 1. Ler contexto, conferir escopo e inspecionar estado local. Preservar alterações do usuário.
-2. Estabelecer cópia/backup e versionamento local antes de alterações extensas. Esta cópia não apresentou repositório Git no diagnóstico; não presumir branch, remoto ou commits existentes.
+2. Estabelecer cópia/backup e versionamento local antes de alterações extensas. Git local foi criado com commit de preservação da base; confira o estado atual. Não há publicação remota autorizada.
 3. Corrigir, quando solicitado, problemas da base que afetam compilação, publicação, leitura, permissões e persistência. Reproduzir problemas antes de declarar correção.
 4. Definir contratos e obter confirmação para decisões arquiteturais pendentes, especialmente Projetos/Obras, Colab e banco separado.
 5. Aplicar identidade e navegação por etapas, preservando integrações.
@@ -58,7 +58,7 @@ Preserve contratos da API, IDs, relações, enums e dados existentes durante alt
 ## Interface e identidade
 
 - Usar português brasileiro, abordagem Mobile-First e desktop utilizável.
-- Direção: editorial independente, zines, quadrinhos, retículas, grades e marcações de impressão. Consultar a distinção entre direção aprovada e paleta/logo ainda pendentes no contexto.
+- Direção: editorial independente, zines, quadrinhos, retículas, grades e marcações de impressão. Usar logos PNG oficiais fornecidas em 21/10, mais cor e referências à cena criativa de Salvador. Não retornar ao minimalismo genérico rejeitado pelo usuário.
 - Nomes previstos: Pulso, Projetos, Colab/Chamados, Radar, Jornada e Perfil. Não presumir que todos já existem no código.
 - Diferenciar explicitamente projeto em desenvolvimento e obra publicada. Destacar “Abrir chamado” e confirmar ações somente após sucesso real.
 - Usar ícones reconhecíveis, rótulos, estados de foco, tooltips no desktop, ajuda acessível no mobile e onboarding curto. Não depender de hover para funções essenciais.
@@ -79,3 +79,5 @@ Preserve contratos da API, IDs, relações, enums e dados existentes durante alt
 ## Manutenção da memória
 
 Atualize `CONTEXTO_RETICULA71.md` ao concluir mudanças relevantes: decisão, data, arquivos afetados, evidências de validação e pendências. Mantenha `AGENTS.md` curto o suficiente para orientar trabalho, deixando detalhes e histórico no contexto. Não transforme recomendações em decisões confirmadas sem resposta do usuário e não apague divergências sem registrar sua resolução.
+
+- Início local: Iniciar Reticula 71.cmd; detalhes em LEIA-ME_RETICULA71.md. Teste de integração: node scripts/smoke.cjs no backend, somente com reticula71_db; cria e limpa suas próprias contas temporárias.

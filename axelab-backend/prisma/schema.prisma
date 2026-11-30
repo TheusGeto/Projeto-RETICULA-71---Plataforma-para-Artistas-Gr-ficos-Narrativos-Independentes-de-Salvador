@@ -44,11 +44,13 @@ model comments {
 }
 
 model events {
+  latitude   Float?
+  longitude  Float?
   id         String   @id @db.VarChar(36)
   title      String   @db.VarChar(255)
   date       DateTime @db.Date
   location   String   @db.VarChar(255)
-  image      String?  @db.Text
+  image      String?  @db.LongText
   created_by String   @db.VarChar(36)
   created_at DateTime @default(now()) @db.Timestamp(0)
   users      users    @relation(fields: [created_by], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "events_ibfk_1")
@@ -94,6 +96,9 @@ model messages {
 }
 
 model opportunities {
+  latitude   Float?
+  longitude  Float?
+  location   String? @db.VarChar(255)
   id          String             @id @db.VarChar(36)
   title       String             @db.VarChar(255)
   type        opportunities_type
@@ -135,6 +140,10 @@ model settings {
 }
 
 model users {
+  projects projects[]
+  interests collaboration_interests[]
+  notifications notifications[]
+  radar_interests radar_interests[]
   id                                   String          @id @db.VarChar(36)
   email                                String          @unique(map: "email") @db.VarChar(255)
   password_hash                        String?         @db.VarChar(255)
@@ -142,8 +151,8 @@ model users {
   real_name                            String?         @db.VarChar(255)
   username                             String          @unique(map: "username") @db.VarChar(100)
   user_type                            users_user_type @default(artist)
-  avatar                               String?         @db.Text
-  banner                               String?         @db.Text
+  avatar                               String?         @db.LongText
+  banner                               String?         @db.LongText
   bio                                  String?         @db.Text
   location                             String?         @db.VarChar(255)
   gender                               String?         @db.VarChar(50)
@@ -175,9 +184,10 @@ model users {
 }
 
 model works {
+  project projects?
   id          String        @id @db.VarChar(36)
   title       String        @db.VarChar(255)
-  cover       String?       @db.Text
+  cover       String?       @db.LongText
   artist_id   String        @db.VarChar(36)
   category    String?       @db.VarChar(100)
   tags        String?       @db.LongText
@@ -265,4 +275,70 @@ enum works_status {
   Em_andamento @map("Em andamento")
   Conclu_da    @map("Concluída")
   Hiato
+}
+
+model projects {
+  id String @id @default(uuid()) @db.VarChar(36)
+  owner_id String @db.VarChar(36)
+  title String @db.VarChar(255)
+  synopsis String @db.Text
+  genre String @db.VarChar(100)
+  stage String @default("Conceito") @db.VarChar(50)
+  cover String? @db.LongText
+  planned_chapters Int @default(1)
+  progress Int @default(0)
+  process String? @db.Text
+  work_id String? @unique @db.VarChar(36)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  owner users @relation(fields: [owner_id], references: [id], onDelete: Cascade)
+  work works? @relation(fields: [work_id], references: [id], onDelete: SetNull)
+  calls collaboration_calls[]
+}
+
+model collaboration_calls {
+  id String @id @default(uuid()) @db.VarChar(36)
+  project_id String @db.VarChar(36)
+  role String @db.VarChar(100)
+  description String @db.Text
+  location String @default("Remoto") @db.VarChar(255)
+  compensation String @default("Colaboração") @db.VarChar(255)
+  deadline DateTime?
+  status String @default("Aberto") @db.VarChar(30)
+  created_at DateTime @default(now())
+  project projects @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  interests collaboration_interests[]
+}
+
+model collaboration_interests {
+  id String @id @default(uuid()) @db.VarChar(36)
+  call_id String @db.VarChar(36)
+  user_id String @db.VarChar(36)
+  message String @db.Text
+  status String @default("Pendente") @db.VarChar(30)
+  created_at DateTime @default(now())
+  call collaboration_calls @relation(fields: [call_id], references: [id], onDelete: Cascade)
+  user users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@unique([call_id, user_id])
+}
+
+model notifications {
+  id String @id @default(uuid()) @db.VarChar(36)
+  user_id String @db.VarChar(36)
+  text String @db.VarChar(500)
+  category String @db.VarChar(30)
+  read Boolean @default(false)
+  created_at DateTime @default(now())
+  user users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@index([user_id, created_at])
+}
+
+model radar_interests {
+  id String @id @default(uuid()) @db.VarChar(36)
+  user_id String @db.VarChar(36)
+  target_id String @db.VarChar(36)
+  target_type String @db.VarChar(20)
+  created_at DateTime @default(now())
+  user users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@unique([user_id, target_id, target_type])
 }

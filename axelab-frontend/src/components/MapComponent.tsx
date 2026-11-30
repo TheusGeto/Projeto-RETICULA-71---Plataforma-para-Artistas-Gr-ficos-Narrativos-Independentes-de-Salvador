@@ -78,6 +78,7 @@ export function MapComponent({ events, opportunities, currentUser, filterType = 
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [locationLoading, setLocationLoading] = useState(true);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [pins, setPins] = useState<MapPin[]>([]);
   const mapPins = useRef<MapPin[]>([]);
 
   // Salvador coordinates
@@ -108,8 +109,8 @@ export function MapComponent({ events, opportunities, currentUser, filterType = 
       );
     };
 
-    requestUserLocation();
-  }, []);
+    if (userVisible) requestUserLocation(); else setLocationLoading(false);
+  }, [userVisible]);
 
   // Construir array de pins
   useEffect(() => {
@@ -150,6 +151,7 @@ export function MapComponent({ events, opportunities, currentUser, filterType = 
         }
       });
     }
+    setPins([...mapPins.current]);
   }, [events, opportunities, filterType]);
 
   return (
@@ -157,8 +159,8 @@ export function MapComponent({ events, opportunities, currentUser, filterType = 
       {/* Status de Localização */}
       {locationLoading && (
         <div className="absolute top-4 left-4 bg-white rounded-xl px-4 py-3 border-3 border-black shadow-lg z-0 flex items-center gap-2" style={{ pointerEvents: 'none' }}>
-          <Loader size={18} className="animate-spin text-[#FBBF24]" />
-          <span className="text-sm font-bold text-[#1E3A8A]">Obtendo localização...</span>
+          <Loader size={18} className="animate-spin text-[#B8F23D]" />
+          <span className="text-sm font-bold text-[#171717]">Obtendo localização...</span>
         </div>
       )}
 
@@ -172,9 +174,9 @@ export function MapComponent({ events, opportunities, currentUser, filterType = 
       )}
 
       {/* Contagem de Pins */}
-      <div className="absolute bottom-4 right-4 bg-[#FBBF24] rounded-xl px-4 py-2 border-2 border-black shadow-lg z-0" style={{ pointerEvents: 'none' }}>
-        <p className="text-sm font-bold text-[#1E3A8A]">
-          📍 {mapPins.current.length} local{mapPins.current.length !== 1 ? 'is' : ''}
+      <div className="absolute bottom-4 right-4 bg-[#B8F23D] rounded-xl px-4 py-2 border-2 border-black shadow-lg z-0" style={{ pointerEvents: 'none' }}>
+        <p className="text-sm font-bold text-[#171717]">
+          📍 {pins.length} local{mapPins.current.length !== 1 ? 'is' : ''}
         </p>
       </div>
 
@@ -198,7 +200,7 @@ export function MapComponent({ events, opportunities, currentUser, filterType = 
           <Marker position={userLocation} icon={getUserLocationIcon()}>
             <Popup className="custom-popup">
               <div className="p-2">
-                <p className="font-bold text-[#1E3A8A]">📍 Sua localização</p>
+                <p className="font-bold text-[#171717]">📍 Sua localização</p>
                 <p className="text-xs text-gray-600">
                   {userLocation[0].toFixed(4)}, {userLocation[1].toFixed(4)}
                 </p>
@@ -208,7 +210,7 @@ export function MapComponent({ events, opportunities, currentUser, filterType = 
         )}
 
         {/* Marcadores de eventos e oportunidades */}
-        {mapPins.current.map((pin) => (
+        {pins.map((pin) => (
           <Marker
             key={pin.id}
             position={[pin.lat, pin.lng]}
@@ -216,7 +218,7 @@ export function MapComponent({ events, opportunities, currentUser, filterType = 
           >
             <Popup className="custom-popup">
               <div className="p-3 max-w-xs">
-                <p className="font-bold text-[#1E3A8A] mb-1">
+                <p className="font-bold text-[#171717] mb-1">
                   {pin.type === 'event' ? '🎉' : '💼'} {pin.name}
                 </p>
                 {pin.location && (

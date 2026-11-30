@@ -23,7 +23,7 @@ function getCacheKey(type: LikeableType, id: string): string {
 }
 
 export async function getLikeData(userId: string, type: LikeableType, id: string, initialCount: number = 0): Promise<LikeData> {
-  const cacheKey = getCacheKey(type, id);
+  const cacheKey = userId + ":" + getCacheKey(type, id);
   if (likeCache.has(cacheKey)) {
     return likeCache.get(cacheKey)!;
   }
@@ -52,7 +52,7 @@ export async function toggleLike(userId: string, type: LikeableType, id: string,
     const isLiked = result.liked;
 
     // Atualizar cache com a contagem do servidor (que é mais confiável)
-    const cacheKey = getCacheKey(type, id);
+    const cacheKey = userId + ":" + getCacheKey(type, id);
     const newCount = result.likeCount !== undefined ? result.likeCount : (isLiked ? currentCount + 1 : Math.max(0, currentCount - 1));
     const data = { count: newCount, isLiked, work: result.work };
     likeCache.set(cacheKey, data);

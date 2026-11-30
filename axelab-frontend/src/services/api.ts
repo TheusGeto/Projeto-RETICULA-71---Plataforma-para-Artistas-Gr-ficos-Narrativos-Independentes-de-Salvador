@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:3000/api';
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 let authToken: string | null = null;
 export function setAuthToken(token: string | null) {
@@ -509,4 +509,11 @@ export async function getFollowing(userId: string) {
   }
 
   return response.json();
+}
+
+export async function apiRequest(path: string, method = 'GET', body?: unknown) {
+  const response = await fetch(API_BASE + path, { method, headers: getAuthHeaders(), ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'Não foi possível concluir a solicitação.');
+  return data;
 }

@@ -4,7 +4,7 @@ interface ComicBurstProps {
   size?: number;
 }
 
-export function ComicBurst({ className = '', color = '#FBBF24', size = 80 }: ComicBurstProps) {
+export function ComicBurst({ className = '', color = '#B8F23D', size = 80 }: ComicBurstProps) {
   return (
     <svg
       className={className}

@@ -147,15 +147,15 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF8E7] pb-20">
+    <div className="min-h-screen bg-[#F4F0E8] pb-20">
       {/* Header */}
-      <div className="bg-white border-b-4 border-[#1E3A8A] p-2 sticky top-0 z-40 shadow-xl relative overflow-hidden">
+      <div className="bg-white border-b-4 border-[#171717] p-2 sticky top-0 z-40 shadow-xl relative overflow-hidden">
         <div className="absolute inset-0 opacity-5">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <pattern id="tools" x="0" y="0" width="50" height="50" patternUnits="userSpaceOnUse">
-              <circle cx="10" cy="10" r="3" fill="#1E3A8A"/>
-              <path d="M30,15 L40,5" stroke="#DB2777" strokeWidth="2"/>
-              <rect x="20" y="30" width="10" height="10" fill="#FBBF24"/>
+              <circle cx="10" cy="10" r="3" fill="#171717"/>
+              <path d="M30,15 L40,5" stroke="#E9553F" strokeWidth="2"/>
+              <rect x="20" y="30" width="10" height="10" fill="#B8F23D"/>
             </pattern>
             <rect width="100%" height="100%" fill="url(#tools)"/>
           </svg>
@@ -164,12 +164,12 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
         <div className="max-w-lg mx-auto flex items-center gap-3 relative z-10">
           <button 
             onClick={onBack} 
-            className="text-[#1E3A8A] hover:text-[#DB2777] transition-colors p-2 rounded-full hover:bg-[#FBBF24]/20 border-2 border-transparent hover:border-[#1E3A8A]"
+            className="text-[#171717] hover:text-[#E9553F] transition-colors p-2 rounded-full hover:bg-[#B8F23D]/20 border-2 border-transparent hover:border-[#171717]"
           >
             <ArrowLeft size={24} />
           </button>
           <div className="flex-1">
-            <h1 className="text-lg text-[#1E3A8A] font-black">🎨 Publicar Conteúdo</h1>
+            <h1 className="text-lg text-[#171717] font-black">🎨 Publicar Conteúdo</h1>
           </div>
         </div>
       </div>
@@ -179,13 +179,13 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
         {showSuccess && (
           <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/60 backdrop-blur-sm">
             <div className="bg-white rounded-2xl p-8 text-center shadow-2xl max-w-sm mx-4 border-4 border-black relative" style={{
-              boxShadow: '8px 8px 0px #FBBF24'
+              boxShadow: '8px 8px 0px #B8F23D'
             }}>
               <div className="absolute -top-4 -left-4 text-4xl">🎉</div>
               <div className="absolute -top-4 -right-4 text-4xl">✨</div>
               
-              <div className="w-20 h-20 bg-[#FBBF24] rounded-full border-4 border-black flex items-center justify-center mx-auto mb-4 shadow-lg">
-                <Check size={40} className="text-[#1E3A8A]" strokeWidth={4} />
+              <div className="w-20 h-20 bg-[#B8F23D] rounded-full border-4 border-black flex items-center justify-center mx-auto mb-4 shadow-lg">
+                <Check size={40} className="text-[#171717]" strokeWidth={4} />
               </div>
               <h2 className="text-2xl text-gray-900 mb-2 font-black">
                 {postType === 'serial' ? 'Obra Publicada!' : 'Post Publicado!'}
@@ -199,19 +199,19 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
 
         {/* Tipo de Publicação */}
         <div className="bg-white rounded-2xl p-5 shadow-md mb-4 border-4 border-black" style={{
-          boxShadow: '4px 4px 0px #FBBF24'
+          boxShadow: '4px 4px 0px #B8F23D'
         }}>
-          <h3 className="text-[#1E3A8A] mb-3 font-black text-lg">📌 Tipo de Publicação</h3>
+          <h3 className="text-[#171717] mb-3 font-black text-lg">📌 Tipo de Publicação</h3>
           
           <div className="grid grid-cols-2 gap-3">
             <button
               onClick={() => setPostType('serial')}
               className={`p-4 rounded-xl border-3 border-black font-bold transition-all ${
                 postType === 'serial'
-                  ? 'bg-[#FBBF24] text-[#1E3A8A] scale-105 shadow-md'
+                  ? 'bg-[#B8F23D] text-[#171717] scale-105 shadow-md'
                   : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
               }`}
-              style={postType === 'serial' ? { boxShadow: '3px 3px 0px #1E3A8A' } : {}}
+              style={postType === 'serial' ? { boxShadow: '3px 3px 0px #171717' } : {}}
             >
               <BookOpen size={24} className="mx-auto mb-2" />
               <p className="text-sm">Obra Serializada</p>
@@ -222,10 +222,10 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
               onClick={() => setPostType('post')}
               className={`p-4 rounded-xl border-3 border-black font-bold transition-all ${
                 postType === 'post'
-                  ? 'bg-[#DB2777] text-white scale-105 shadow-md'
+                  ? 'bg-[#E9553F] text-white scale-105 shadow-md'
                   : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
               }`}
-              style={postType === 'post' ? { boxShadow: '3px 3px 0px #1E3A8A' } : {}}
+              style={postType === 'post' ? { boxShadow: '3px 3px 0px #171717' } : {}}
             >
               <ImageIcon size={24} className="mx-auto mb-2" />
               <p className="text-sm">Post Comum</p>
@@ -237,9 +237,9 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
         {/* Upload de Capa (para obras serializadas) */}
         {postType === 'serial' && (
           <div className="bg-white rounded-2xl p-5 shadow-md mb-4 border-4 border-black" style={{
-            boxShadow: '4px 4px 0px #DB2777'
+            boxShadow: '4px 4px 0px #E9553F'
           }}>
-            <label className="block text-[#1E3A8A] mb-3 font-black text-lg flex items-center gap-2">
+            <label className="block text-[#171717] mb-3 font-black text-lg flex items-center gap-2">
               <ImageIcon size={20} />
               Capa da Obra <span className="text-red-500">*</span>
             </label>
@@ -263,9 +263,9 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
               </div>
             ) : (
               <label className="block cursor-pointer">
-                <div className="border-3 border-dashed border-[#1E3A8A] rounded-xl p-8 text-center hover:bg-[#FBBF24]/10 transition-all bg-gray-50">
-                  <Upload size={40} className="mx-auto mb-3 text-[#1E3A8A]" />
-                  <p className="text-[#1E3A8A] font-bold mb-1">Clique para adicionar capa</p>
+                <div className="border-3 border-dashed border-[#171717] rounded-xl p-8 text-center hover:bg-[#B8F23D]/10 transition-all bg-gray-50">
+                  <Upload size={40} className="mx-auto mb-3 text-[#171717]" />
+                  <p className="text-[#171717] font-bold mb-1">Clique para adicionar capa</p>
                   <p className="text-sm text-gray-600 font-semibold">PNG, JPG até 5MB</p>
                 </div>
                 <input
@@ -281,9 +281,9 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
 
         {/* Upload de Páginas/Imagens */}
         <div className="bg-white rounded-2xl p-5 shadow-md mb-4 border-4 border-black" style={{
-          boxShadow: '4px 4px 0px #1E3A8A'
+          boxShadow: '4px 4px 0px #171717'
         }}>
-          <label className="block text-[#1E3A8A] mb-3 font-black text-lg flex items-center gap-2">
+          <label className="block text-[#171717] mb-3 font-black text-lg flex items-center gap-2">
             <FileText size={20} />
             {postType === 'serial' ? 'Páginas do Capítulo' : 'Imagens'} <span className="text-red-500">*</span>
           </label>
@@ -313,16 +313,16 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
           )}
 
           <label className="block cursor-pointer">
-            <div className="border-3 border-dashed border-[#DB2777] rounded-xl p-6 text-center hover:bg-[#DB2777]/10 transition-all bg-gray-50">
-              <Upload size={32} className="mx-auto mb-2 text-[#DB2777]" />
-              <p className="text-[#DB2777] font-bold mb-1">
+            <div className="border-3 border-dashed border-[#E9553F] rounded-xl p-6 text-center hover:bg-[#E9553F]/10 transition-all bg-gray-50">
+              <Upload size={32} className="mx-auto mb-2 text-[#E9553F]" />
+              <p className="text-[#E9553F] font-bold mb-1">
                 {imagesPreview.length > 0 ? 'Adicionar mais' : 'Clique para adicionar'}
               </p>
               <p className="text-xs text-gray-600 font-semibold">
                 PNG, JPG ou PDF • Múltiplos arquivos
               </p>
               {imagesPreview.length > 0 && (
-                <p className="text-xs text-[#1E3A8A] font-bold mt-2">
+                <p className="text-xs text-[#171717] font-bold mt-2">
                   {imagesPreview.length} {imagesPreview.length === 1 ? 'arquivo' : 'arquivos'} adicionado(s)
                 </p>
               )}
@@ -339,9 +339,9 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
 
         {/* Informações da Obra */}
         <div className="bg-white rounded-2xl p-5 shadow-md mb-4 border-4 border-black" style={{
-          boxShadow: '4px 4px 0px #FBBF24'
+          boxShadow: '4px 4px 0px #B8F23D'
         }}>
-          <h3 className="text-[#1E3A8A] mb-4 font-black text-lg">📝 Informações</h3>
+          <h3 className="text-[#171717] mb-4 font-black text-lg">📝 Informações</h3>
 
           {/* Título */}
           <div className="mb-4">
@@ -353,7 +353,7 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={postType === 'serial' ? 'Ex: Orixás do Pelourinho' : 'Ex: Estudo de Personagem'}
-              className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#FBBF24] focus:outline-none focus:ring-4 focus:ring-[#FBBF24]/20 font-semibold"
+              className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#B8F23D] focus:outline-none focus:ring-4 focus:ring-[#B8F23D]/20 font-semibold"
             />
           </div>
 
@@ -367,7 +367,7 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
                   onClick={() => setCategory(cat)}
                   className={`px-4 py-2 rounded-lg font-bold transition-all text-sm border-2 ${
                     category === cat
-                      ? 'bg-[#FBBF24] text-[#1E3A8A] border-black scale-105'
+                      ? 'bg-[#B8F23D] text-[#171717] border-black scale-105'
                       : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
                   }`}
                 >
@@ -388,7 +388,7 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
                 min="1"
                 value={chapters}
                 onChange={(e) => setChapters(parseInt(e.target.value) || 1)}
-                className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#FBBF24] focus:outline-none focus:ring-4 focus:ring-[#FBBF24]/20 font-semibold"
+                className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#B8F23D] focus:outline-none focus:ring-4 focus:ring-[#B8F23D]/20 font-semibold"
               />
             </div>
           )}
@@ -403,7 +403,7 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
                 ? 'Conte um pouco sobre sua história...' 
                 : 'Compartilhe detalhes sobre sua arte...'}
               rows={4}
-              className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#FBBF24] focus:outline-none focus:ring-4 focus:ring-[#FBBF24]/20 font-semibold resize-none"
+              className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#B8F23D] focus:outline-none focus:ring-4 focus:ring-[#B8F23D]/20 font-semibold resize-none"
             />
           </div>
 
@@ -417,7 +417,7 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
                   onClick={() => toggleGenre(g)}
                   className={`px-3 py-1.5 rounded-full font-bold transition-all text-xs border-2 ${
                     genre.includes(g)
-                      ? 'bg-[#DB2777] text-white border-black'
+                      ? 'bg-[#E9553F] text-white border-black'
                       : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
                   }`}
                 >
@@ -439,11 +439,11 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
                 onChange={(e) => setTagInput(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
                 placeholder="Ex: Salvador, Pelourinho..."
-                className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-[#FBBF24] focus:outline-none font-semibold text-sm"
+                className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-[#B8F23D] focus:outline-none font-semibold text-sm"
               />
               <button
                 onClick={handleAddTag}
-                className="px-4 py-2 bg-[#1E3A8A] text-white rounded-lg hover:bg-[#1E3A8A]/90 font-bold border-2 border-black"
+                className="px-4 py-2 bg-[#171717] text-white rounded-lg hover:bg-[#171717]/90 font-bold border-2 border-black"
               >
                 +
               </button>
@@ -453,7 +453,7 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
                 {tags.map((tag) => (
                   <span
                     key={tag}
-                    className="px-3 py-1 bg-[#FBBF24]/20 text-[#1E3A8A] rounded-full text-xs font-bold flex items-center gap-2 border-2 border-[#FBBF24]"
+                    className="px-3 py-1 bg-[#B8F23D]/20 text-[#171717] rounded-full text-xs font-bold flex items-center gap-2 border-2 border-[#B8F23D]"
                   >
                     #{tag}
                     <button
@@ -476,7 +476,7 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
                 onClick={() => setVisibility('Público')}
                 className={`px-4 py-2 rounded-lg font-bold transition-all text-sm border-2 ${
                   visibility === 'Público'
-                    ? 'bg-[#1E3A8A] text-white border-black scale-105'
+                    ? 'bg-[#171717] text-white border-black scale-105'
                     : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
                 }`}
               >
@@ -499,8 +499,8 @@ export function Publish({ user, onNavigate, onBack, onPublish }: PublishProps) {
         {/* Botão Publicar */}
         <button
           onClick={handlePublish}
-          className="w-full bg-[#FBBF24] text-[#1E3A8A] py-4 rounded-xl hover:scale-105 transition-all font-black text-lg border-4 border-black shadow-lg mb-4"
-          style={{ boxShadow: '6px 6px 0px #1E3A8A' }}
+          className="w-full bg-[#B8F23D] text-[#171717] py-4 rounded-xl hover:scale-105 transition-all font-black text-lg border-4 border-black shadow-lg mb-4"
+          style={{ boxShadow: '6px 6px 0px #171717' }}
         >
           {visibility === 'Público' ? '🚀 Publicar Agora!' : '💾 Salvar como Rascunho'}
         </button>

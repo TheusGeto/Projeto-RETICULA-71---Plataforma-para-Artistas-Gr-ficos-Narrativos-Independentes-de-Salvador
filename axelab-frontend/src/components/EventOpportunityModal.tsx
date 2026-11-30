@@ -73,17 +73,17 @@ export function EventOpportunityModal({ isOpen, onClose, type, data }: EventOppo
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border-4 border-black shadow-2xl" style={{ boxShadow: '8px 8px 0px #FBBF24' }}>
+      <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border-4 border-black shadow-2xl" style={{ boxShadow: '8px 8px 0px #B8F23D' }}>
         {/* Header */}
-        <div className="sticky top-0 bg-[#FBBF24] p-4 border-b-4 border-black flex items-center justify-between">
-          <h2 className="text-xl font-black text-[#1E3A8A]">
+        <div className="sticky top-0 bg-[#B8F23D] p-4 border-b-4 border-black flex items-center justify-between">
+          <h2 className="text-xl font-black text-[#171717]">
             {type === 'event' ? '🎉 Detalhes do Evento' : '💼 Detalhes da Oportunidade'}
           </h2>
           <button 
             onClick={onClose}
             className="p-2 hover:bg-black/10 rounded-full transition-all"
           >
-            <X size={24} className="text-[#1E3A8A]" />
+            <X size={24} className="text-[#171717]" />
           </button>
         </div>
 
@@ -98,16 +98,16 @@ export function EventOpportunityModal({ isOpen, onClose, type, data }: EventOppo
                   alt={(data as EventData).title}
                   className="w-full h-48 object-cover rounded-xl border-3 border-black mb-4"
                 />
-                <h3 className="text-2xl font-black text-[#1E3A8A] mb-4">
+                <h3 className="text-2xl font-black text-[#171717] mb-4">
                   {(data as EventData).title}
                 </h3>
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 text-gray-700">
-                    <Calendar size={20} className="text-[#DB2777]" />
+                    <Calendar size={20} className="text-[#E9553F]" />
                     <span className="font-semibold">{formatDateString((data as EventData).date)}</span>
                   </div>
                   <div className="flex items-center gap-3 text-gray-700">
-                    <MapPin size={20} className="text-[#DB2777]" />
+                    <MapPin size={20} className="text-[#E9553F]" />
                     <span className="font-semibold">{(data as EventData).location}</span>
                   </div>
                 </div>
@@ -121,7 +121,7 @@ export function EventOpportunityModal({ isOpen, onClose, type, data }: EventOppo
               {/* Confirm Button */}
               <button
                 onClick={handleConfirmPresence}
-                className="w-full bg-[#FBBF24] text-[#1E3A8A] py-4 rounded-xl font-bold border-3 border-black hover:scale-105 transition-all shadow-md text-lg"
+                className="w-full bg-[#B8F23D] text-[#171717] py-4 rounded-xl font-bold border-3 border-black hover:scale-105 transition-all shadow-md text-lg"
               >
                 ✓ Confirmar Presença
               </button>
@@ -131,40 +131,40 @@ export function EventOpportunityModal({ isOpen, onClose, type, data }: EventOppo
               {/* Opportunity Details */}
               <div>
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-16 h-16 bg-[#1E3A8A]/10 rounded-xl flex items-center justify-center border-3 border-black">
-                    <Briefcase size={32} className="text-[#1E3A8A]" />
+                  <div className="w-16 h-16 bg-[#171717]/10 rounded-xl flex items-center justify-center border-3 border-black">
+                    <Briefcase size={32} className="text-[#171717]" />
                   </div>
                   <div className="flex-1">
                     <span className={`inline-block px-3 py-1 rounded-full text-sm font-bold border-2 border-black ${
                       (data as OpportunityData).type === 'Vaga' 
-                        ? 'bg-[#FBBF24] text-[#1E3A8A]'
+                        ? 'bg-[#B8F23D] text-[#171717]'
                         : (data as OpportunityData).type === 'Edital'
-                        ? 'bg-[#DB2777] text-white'
-                        : 'bg-[#1E3A8A] text-white'
+                        ? 'bg-[#E9553F] text-white'
+                        : 'bg-[#171717] text-white'
                     }`}>
                       {(data as OpportunityData).type}
                     </span>
                   </div>
                 </div>
 
-                <h3 className="text-2xl font-black text-[#1E3A8A] mb-2">
+                <h3 className="text-2xl font-black text-[#171717] mb-2">
                   {(data as OpportunityData).title}
                 </h3>
 
                 <div className="space-y-2 mb-4">
                   <div className="flex items-center gap-3 text-gray-700">
-                    <Building size={18} className="text-[#DB2777]" />
+                    <Building size={18} className="text-[#E9553F]" />
                     <span className="font-semibold">{(data as OpportunityData).company}</span>
                   </div>
                   <div className="flex items-center gap-3 text-gray-700">
-                    <Calendar size={18} className="text-[#DB2777]" />
+                    <Calendar size={18} className="text-[#E9553F]" />
                     <span className="font-semibold">Prazo: {formatDateString((data as OpportunityData).deadline)}</span>
                   </div>
                   
                   {/* Conditional fields based on type */}
                   {(data as OpportunityData).type === 'Vaga' && (data as OpportunityData).salary && (
                     <div className="flex items-center gap-3 text-gray-700">
-                      <DollarSign size={18} className="text-[#DB2777]" />
+                      <DollarSign size={18} className="text-[#E9553F]" />
                       <span className="font-semibold">Salário: {(data as OpportunityData).salary}</span>
                     </div>
                   )}
@@ -172,7 +172,7 @@ export function EventOpportunityModal({ isOpen, onClose, type, data }: EventOppo
                   {((data as OpportunityData).type === 'Concurso' || (data as OpportunityData).type === 'Edital') && 
                    (data as OpportunityData).institution && (
                     <div className="flex items-center gap-3 text-gray-700">
-                      <Building size={18} className="text-[#DB2777]" />
+                      <Building size={18} className="text-[#E9553F]" />
                       <span className="font-semibold">Instituição: {(data as OpportunityData).institution}</span>
                     </div>
                   )}
@@ -186,8 +186,8 @@ export function EventOpportunityModal({ isOpen, onClose, type, data }: EventOppo
               </div>
 
               {/* Application Form */}
-              <div className="border-t-4 border-[#FBBF24] pt-6 space-y-4">
-                <h4 className="text-lg font-black text-[#1E3A8A] mb-4">
+              <div className="border-t-4 border-[#B8F23D] pt-6 space-y-4">
+                <h4 className="text-lg font-black text-[#171717] mb-4">
                   📝 Formulário de Candidatura
                 </h4>
 
@@ -201,7 +201,7 @@ export function EventOpportunityModal({ isOpen, onClose, type, data }: EventOppo
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="seu@email.com ou (71) 99999-9999"
-                    className="w-full px-4 py-3 border-3 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#FBBF24] transition-all"
+                    className="w-full px-4 py-3 border-3 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#B8F23D] transition-all"
                   />
                 </div>
 
@@ -214,7 +214,7 @@ export function EventOpportunityModal({ isOpen, onClose, type, data }: EventOppo
                     value={skills}
                     onChange={(e) => setSkills(e.target.value)}
                     placeholder="Descreva suas principais habilidades..."
-                    className="w-full px-4 py-3 border-3 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#FBBF24] transition-all min-h-[100px] resize-none"
+                    className="w-full px-4 py-3 border-3 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#B8F23D] transition-all min-h-[100px] resize-none"
                   />
                 </div>
 
@@ -223,9 +223,9 @@ export function EventOpportunityModal({ isOpen, onClose, type, data }: EventOppo
                   <label className="block text-sm font-bold text-gray-800 mb-2">
                     📁 Portfólio (Imagem ou Vídeo)
                   </label>
-                  <label className="flex items-center justify-center gap-3 border-3 border-dashed border-[#1E3A8A] rounded-xl py-4 cursor-pointer hover:bg-[#1E3A8A]/10 transition-all">
-                    <Upload size={20} className="text-[#1E3A8A]" />
-                    <span className="font-bold text-[#1E3A8A]">
+                  <label className="flex items-center justify-center gap-3 border-3 border-dashed border-[#171717] rounded-xl py-4 cursor-pointer hover:bg-[#171717]/10 transition-all">
+                    <Upload size={20} className="text-[#171717]" />
+                    <span className="font-bold text-[#171717]">
                       {portfolioFile ? portfolioFile.name : 'Upload de arquivo'}
                     </span>
                     <input 
@@ -240,7 +240,7 @@ export function EventOpportunityModal({ isOpen, onClose, type, data }: EventOppo
                 {/* Submit Button */}
                 <button
                   onClick={handleSubmitApplication}
-                  className="w-full bg-[#1E3A8A] text-white py-4 rounded-xl font-bold border-3 border-black hover:scale-105 transition-all shadow-md text-lg"
+                  className="w-full bg-[#171717] text-white py-4 rounded-xl font-bold border-3 border-black hover:scale-105 transition-all shadow-md text-lg"
                 >
                   ✓ Enviar Candidatura
                 </button>

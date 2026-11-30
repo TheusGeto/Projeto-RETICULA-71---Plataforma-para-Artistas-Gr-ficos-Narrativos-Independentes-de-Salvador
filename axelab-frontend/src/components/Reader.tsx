@@ -187,22 +187,22 @@ export function Reader({ work, onNavigate, onBack, initialChapterIndex = 0, curr
   return (
     <div className="min-h-screen bg-black">
       {/* Header Flutuante com estilo mangá */}
-      <div className="fixed top-0 left-0 right-0 bg-gradient-to-b from-black via-black/95 to-transparent p-4 z-50 border-b-2 border-[#FBBF24]/30">
+      <div className="fixed top-0 left-0 right-0 bg-gradient-to-b from-black via-black/95 to-transparent p-4 z-50 border-b-2 border-[#B8F23D]/30">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center gap-3">
             <button 
               onClick={onBack} 
-              className="text-white hover:text-[#FBBF24] transition-colors p-2 rounded-full hover:bg-white/10 border-2 border-transparent hover:border-[#FBBF24]"
+              className="text-white hover:text-[#B8F23D] transition-colors p-2 rounded-full hover:bg-white/10 border-2 border-transparent hover:border-[#B8F23D]"
             >
               <ArrowLeft size={24} />
             </button>
             <div className="flex-1">
               <p className="text-white font-bold">{work.title}</p>
-              <p className="text-xs text-[#FBBF24] font-semibold">📖 Cap. {currentChapter?.chapterNumber || 1}</p>
+              <p className="text-xs text-[#B8F23D] font-semibold">📖 Cap. {currentChapter?.chapterNumber || 1}</p>
             </div>
             <button
               onClick={() => setShowChapters(!showChapters)}
-              className="bg-[#FBBF24]/20 backdrop-blur-sm text-[#FBBF24] px-4 py-2 rounded-full hover:bg-[#FBBF24]/30 transition-all text-xs flex items-center gap-1 font-bold border-2 border-[#FBBF24]/50"
+              className="bg-[#B8F23D]/20 backdrop-blur-sm text-[#B8F23D] px-4 py-2 rounded-full hover:bg-[#B8F23D]/30 transition-all text-xs flex items-center gap-1 font-bold border-2 border-[#B8F23D]/50"
             >
               <List size={16} />
               Capítulos
@@ -217,7 +217,7 @@ export function Reader({ work, onNavigate, onBack, initialChapterIndex = 0, curr
           {pages.map((page, index) => (
             <div key={index} className="relative group">
               {/* Borda colorida no topo de cada página */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#FBBF24] via-[#DB2777] to-[#1E3A8A] z-10"></div>
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#B8F23D] via-[#E9553F] to-[#171717] z-10"></div>
               
               <img
                 src={page}
@@ -226,17 +226,17 @@ export function Reader({ work, onNavigate, onBack, initialChapterIndex = 0, curr
               />
               
               {/* Contador de página estilizado */}
-              <div className="absolute bottom-4 right-4 bg-black/80 backdrop-blur-sm text-white px-4 py-2 rounded-full text-xs font-bold border-2 border-[#FBBF24] shadow-lg opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="absolute bottom-4 right-4 bg-black/80 backdrop-blur-sm text-white px-4 py-2 rounded-full text-xs font-bold border-2 border-[#B8F23D] shadow-lg opacity-0 group-hover:opacity-100 transition-opacity">
                 📄 {index + 1} / {totalPages}
               </div>
               
               {/* Indicador de progresso na lateral esquerda */}
-              <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-transparent via-[#FBBF24] to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-transparent via-[#B8F23D] to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
             </div>
           ))}
 
-          {/* Final do Capítulo com estilo AxéLab */}
-          <div className="relative bg-gradient-to-b from-black via-[#1E3A8A] to-black py-16 text-center overflow-hidden">
+          {/* Final do Capítulo com estilo Retícula 71 */}
+          <div className="relative bg-gradient-to-b from-black via-[#171717] to-black py-16 text-center overflow-hidden">
             {/* Padrão de estrelas/energia */}
             <div className="absolute inset-0 opacity-10" style={{
               backgroundImage: 'radial-gradient(circle, white 2px, transparent 2px)',
@@ -245,23 +245,23 @@ export function Reader({ work, onNavigate, onBack, initialChapterIndex = 0, curr
             
             {/* Linhas de velocidade mangá */}
             <div className="absolute inset-0 opacity-20">
-              <div className="absolute top-20 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#FBBF24] to-transparent"></div>
-              <div className="absolute top-32 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#DB2777] to-transparent"></div>
-              <div className="absolute bottom-32 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#FBBF24] to-transparent"></div>
-              <div className="absolute bottom-20 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#DB2777] to-transparent"></div>
+              <div className="absolute top-20 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#B8F23D] to-transparent"></div>
+              <div className="absolute top-32 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#E9553F] to-transparent"></div>
+              <div className="absolute bottom-32 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#B8F23D] to-transparent"></div>
+              <div className="absolute bottom-20 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#E9553F] to-transparent"></div>
             </div>
             
             <div className="relative z-10">
               {/* Badge de conclusão */}
               <div className="inline-block mb-4">
-                <div className="bg-[#FBBF24] text-[#1E3A8A] px-6 py-3 rounded-full font-black text-sm border-4 border-black shadow-2xl">
+                <div className="bg-[#B8F23D] text-[#171717] px-6 py-3 rounded-full font-black text-sm border-4 border-black shadow-2xl">
                   ✨ CAPÍTULO COMPLETO ✨
                 </div>
               </div>
               
               <div className="text-white mb-6">
                 <h3 className="text-3xl mb-3 font-black">Fim do Capítulo {currentChapter?.chapterNumber || 1}</h3>
-                <p className="text-[#FBBF24] font-bold">🎉 Parabéns! Você completou este capítulo!</p>
+                <p className="text-[#B8F23D] font-bold">🎉 Parabéns! Você completou este capítulo!</p>
               </div>
 
               <div className="flex gap-3 justify-center max-w-sm mx-auto px-4">
@@ -276,7 +276,7 @@ export function Reader({ work, onNavigate, onBack, initialChapterIndex = 0, curr
                 {hasNextChapter && (
                   <button
                     onClick={handleNextChapter}
-                    className="flex-1 bg-[#FBBF24] text-[#1E3A8A] py-3 rounded-xl hover:scale-105 transition-all font-black border-4 border-black shadow-lg flex items-center justify-center gap-2"
+                    className="flex-1 bg-[#B8F23D] text-[#171717] py-3 rounded-xl hover:scale-105 transition-all font-black border-4 border-black shadow-lg flex items-center justify-center gap-2"
                   >
                     Próximo Capítulo
                     <ChevronRight size={20} />
@@ -315,7 +315,7 @@ export function Reader({ work, onNavigate, onBack, initialChapterIndex = 0, curr
               <LikeIcon 
                 size={24}
                 filled={isLiked}
-                className={`transition-all ${isLiked ? 'text-[#DB2777]' : 'text-white group-hover:text-[#DB2777]'}`}
+                className={`transition-all ${isLiked ? 'text-[#E9553F]' : 'text-white group-hover:text-[#E9553F]'}`}
               />
               <span className="text-xs text-gray-300">Curtir</span>
             </button>
@@ -326,7 +326,7 @@ export function Reader({ work, onNavigate, onBack, initialChapterIndex = 0, curr
             >
               <CommentIcon 
                 size={24}
-                className="text-white group-hover:text-[#FBBF24] transition-colors"
+                className="text-white group-hover:text-[#B8F23D] transition-colors"
               />
               <span className="text-xs text-gray-300">Comentar</span>
             </button>
@@ -334,7 +334,7 @@ export function Reader({ work, onNavigate, onBack, initialChapterIndex = 0, curr
             <button className="flex flex-col items-center gap-1 group">
               <ShareIcon 
                 size={24}
-                className="text-white group-hover:text-[#FBBF24] transition-colors"
+                className="text-white group-hover:text-[#B8F23D] transition-colors"
               />
               <span className="text-xs text-gray-300">Compartilhar</span>
             </button>
@@ -347,7 +347,7 @@ export function Reader({ work, onNavigate, onBack, initialChapterIndex = 0, curr
                 size={24}
                 filled={isSaved}
                 className={`transition-all ${
-                  isSaved ? 'text-[#FBBF24]' : 'text-white group-hover:text-[#FBBF24]'
+                  isSaved ? 'text-[#B8F23D]' : 'text-white group-hover:text-[#B8F23D]'
                 }`}
               />
               <span className="text-xs text-gray-300">Marcar</span>
@@ -378,12 +378,12 @@ export function Reader({ work, onNavigate, onBack, initialChapterIndex = 0, curr
                   key={chapter.id}
                   onClick={() => handleSelectChapter(index)}
                   className={`w-full text-left p-4 hover:bg-gray-50 transition-all border-b border-gray-50 ${
-                    currentChapter?.id === chapter.id ? 'bg-[#FBBF24]/10' : ''
+                    currentChapter?.id === chapter.id ? 'bg-[#B8F23D]/10' : ''
                   }`}
                 >
                   <p className="text-gray-800 text-sm">{chapter.title}</p>
                   {currentChapter?.id === chapter.id && (
-                    <p className="text-xs text-[#1E3A8A] mt-1">Lendo agora</p>
+                    <p className="text-xs text-[#171717] mt-1">Lendo agora</p>
                   )}
                 </button>
               ))}
@@ -414,11 +414,11 @@ export function Reader({ work, onNavigate, onBack, initialChapterIndex = 0, curr
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
                   placeholder="Adicione um comentário..."
-                  className="flex-1 px-4 py-2 border border-gray-200 rounded-full focus:border-[#FBBF24] focus:outline-none focus:ring-2 focus:ring-[#FBBF24]/20 text-sm"
+                  className="flex-1 px-4 py-2 border border-gray-200 rounded-full focus:border-[#B8F23D] focus:outline-none focus:ring-2 focus:ring-[#B8F23D]/20 text-sm"
                 />
                 <button
                   onClick={handleAddComment}
-                  className="bg-[#FBBF24] text-[#1E3A8A] px-6 py-2 rounded-full hover:bg-[#F59E0B] transition-all text-sm"
+                  className="bg-[#B8F23D] text-[#171717] px-6 py-2 rounded-full hover:bg-[#F59E0B] transition-all text-sm"
                 >
                   Enviar
                 </button>
@@ -436,7 +436,7 @@ export function Reader({ work, onNavigate, onBack, initialChapterIndex = 0, curr
                       <img
                         src={comment.author.avatar}
                         alt={comment.author.name}
-                        className="w-10 h-10 rounded-full border-2 border-[#FBBF24] object-cover flex-shrink-0"
+                        className="w-10 h-10 rounded-full border-2 border-[#B8F23D] object-cover flex-shrink-0"
                       />
                       <div className="flex-1">
                         {/* Balão de quadrinho para comentário */}

@@ -1,8 +1,9 @@
+import { SectionHeading } from './SectionHeading';
 import { useState, useEffect } from 'react';
 import { User, Work, Post, Screen } from '../App';
 import { BottomNav } from './BottomNav';
 import { Search as SearchIcon, Filter, X, TrendingUp, Clock, User as UserIcon, BookOpen, FileText, Calendar, Briefcase } from 'lucide-react';
-import symbolLogo from "../assets/simboloaxelab.png"
+import symbolLogo from "../assets/reticula-symbol.png"
 import { fetchWorks, fetchPosts, fetchUsers, fetchEvents, fetchOpportunities, fetchSettings, saveSettings } from '../services/api';
 
 interface SearchProps {
@@ -367,27 +368,9 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF8E7] pb-20">
-      {/* Header */}
-      <div className="bg-white border-b-4 border-[#1E3A8A] p-0 sticky top-0 z-40 shadow-xl">
-        <div className="max-w-lg mx-auto px-4 py-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <img src={symbolLogo} alt="AxéLab" className="h-14" />
-            <h1 className="flex-1 text-xl font-black text-[#1E3A8A]">
-              🔍 Explorar
-            </h1>
-            <button
-              onClick={() => setShowFilters(!showFilters)}
-              className={`p-2 rounded-full border-2 transition-all ${
-                showFilters 
-                  ? 'bg-[#FBBF24] border-black text-[#1E3A8A]'
-                  : 'bg-gray-100 border-gray-300 text-gray-600'
-              }`}
-            >
-              <Filter size={20} />
-            </button>
-          </div>
-
+    <div className="r-content-page r-search min-h-screen bg-[#F4F0E8] pb-20">
+      <SectionHeading title="Explore a cena" eyebrow="DESCOBERTAS / SALVADOR E ALÉM" subtitle="Encontre histórias, artistas e ideias que cruzam o seu caminho." actions={<button className="r-button secondary" aria-expanded={showFilters} onClick={()=>setShowFilters(!showFilters)}><Filter size={18}/> Filtros</button>}/>
+      <div className="r-search-box"><div>
           {/* Barra de busca */}
           <div className="relative">
             <input
@@ -396,7 +379,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyPress={handleKeyPress}
               placeholder="Buscar por título, @autor ou #tag..."
-              className="w-full pl-12 pr-12 py-3 border-3 border-black rounded-xl font-semibold outline-none focus:border-[#FBBF24] transition-all"
+              className="w-full pl-12 pr-12 py-3 border-3 border-black rounded-xl font-semibold outline-none focus:border-[#B8F23D] transition-all"
             />
             <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
             {searchQuery && (
@@ -414,7 +397,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
 
           {/* Dica de sintaxe */}
           <p className="text-xs text-gray-500 mt-2 font-semibold">
-            💡 Use @usuario para buscar por autor, #tag para tags, -tag para excluir
+             Use @usuario para buscar por autor, #tag para tags, -tag para excluir
           </p>
         </div>
       </div>
@@ -429,11 +412,11 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
             }}
             className={`px-4 py-2 rounded-full whitespace-nowrap transition-all text-sm font-bold border-2 ${
               activeTab === 'obras'
-                ? 'bg-[#FBBF24] text-[#1E3A8A] border-black scale-105 shadow-md'
+                ? 'bg-[#B8F23D] text-[#171717] border-black scale-105 shadow-md'
                 : 'bg-white text-gray-600 border-gray-300'
             }`}
           >
-            📚 Obras
+             Obras
           </button>
           <button
             onClick={() => {
@@ -442,11 +425,11 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
             }}
             className={`px-4 py-2 rounded-full whitespace-nowrap transition-all text-sm font-bold border-2 ${
               activeTab === 'postagens'
-                ? 'bg-[#DB2777] text-white border-black scale-105 shadow-md'
+                ? 'bg-[#E9553F] text-white border-black scale-105 shadow-md'
                 : 'bg-white text-gray-600 border-gray-300'
             }`}
           >
-            📝 Postagens
+             Postagens
           </button>
           <button
             onClick={() => {
@@ -455,11 +438,11 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
             }}
             className={`px-4 py-2 rounded-full whitespace-nowrap transition-all text-sm font-bold border-2 ${
               activeTab === 'usuarios'
-                ? 'bg-[#1E3A8A] text-white border-black scale-105 shadow-md'
+                ? 'bg-[#171717] text-white border-black scale-105 shadow-md'
                 : 'bg-white text-gray-600 border-gray-300'
             }`}
           >
-            👤 Usuários
+             Usuários
           </button>
           <button
             onClick={() => {
@@ -472,7 +455,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
                 : 'bg-white text-gray-600 border-gray-300'
             }`}
           >
-            📅 Eventos
+             Eventos
           </button>
           <button
             onClick={() => {
@@ -485,18 +468,18 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
                 : 'bg-white text-gray-600 border-gray-300'
             }`}
           >
-            💼 Oportunidades
+             Oportunidades
           </button>
         </div>
 
         {/* Filtros Avançados */}
         {showFilters && activeTab === 'obras' && (
-          <div className="bg-white rounded-2xl p-4 border-4 border-black mb-4 shadow-lg" style={{ boxShadow: '6px 6px 0px #DB2777' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black mb-4 shadow-lg" style={{ boxShadow: '6px 6px 0px #E9553F' }}>
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-black text-[#1E3A8A]">🎯 Filtros Avançados</h3>
+              <h3 className="font-black text-[#171717]"> Filtros Avançados</h3>
               <button
                 onClick={clearFilters}
-                className="text-sm text-[#DB2777] font-bold hover:underline"
+                className="text-sm text-[#E9553F] font-bold hover:underline"
               >
                 Limpar
               </button>
@@ -505,12 +488,12 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
             {/* Ordenação */}
             <div className="mb-4">
               <label className="block text-sm font-bold text-gray-800 mb-2">
-                📊 Ordenar por
+                 Ordenar por
               </label>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortBy)}
-                className="w-full px-3 py-2 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#FBBF24]"
+                className="w-full px-3 py-2 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#B8F23D]"
               >
                 <option value="relevance">Relevância</option>
                 <option value="popular">Mais Lidos</option>
@@ -523,7 +506,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
             {/* Status */}
             <div className="mb-4">
               <label className="block text-sm font-bold text-gray-800 mb-2">
-                📖 Status
+                 Status
               </label>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {[
@@ -537,7 +520,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
                     onClick={() => setFilters(prev => ({ ...prev, status: status.value as StatusFilter }))}
                     className={`py-2 rounded-xl text-sm font-bold border-2 transition-all ${
                       filters.status === status.value
-                        ? 'bg-[#FBBF24] border-black text-[#1E3A8A]'
+                        ? 'bg-[#B8F23D] border-black text-[#171717]'
                         : 'bg-gray-100 border-gray-300 text-gray-600'
                     }`}
                   >
@@ -550,7 +533,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
             {/* Gêneros */}
             <div className="mb-4">
               <label className="block text-sm font-bold text-gray-800 mb-2">
-                🎭 Incluir Gêneros
+                 Incluir Gêneros
               </label>
               <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
                 {GENRES.map(genre => (
@@ -559,7 +542,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
                     onClick={() => toggleGenre(genre)}
                     className={`px-3 py-1 rounded-full text-xs font-bold border-2 transition-all ${
                       filters.genres.includes(genre)
-                        ? 'bg-[#DB2777] text-white border-black'
+                        ? 'bg-[#E9553F] text-white border-black'
                         : 'bg-gray-100 text-gray-600 border-gray-300'
                     }`}
                   >
@@ -572,7 +555,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
             {/* Excluir Gêneros */}
             <div className="mb-4">
               <label className="block text-sm font-bold text-gray-800 mb-2">
-                🚫 Excluir Gêneros
+                 Excluir Gêneros
               </label>
               <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
                 {GENRES.map(genre => (
@@ -594,7 +577,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
             {/* Número de Capítulos */}
             <div className="mb-4">
               <label className="block text-sm font-bold text-gray-800 mb-2">
-                📄 Número de Capítulos
+                 Número de Capítulos
               </label>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div>
@@ -604,7 +587,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
                     value={filters.minChapters}
                     onChange={(e) => setFilters(prev => ({ ...prev, minChapters: parseInt(e.target.value) || 0 }))}
                     min="0"
-                    className="w-full px-3 py-2 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#FBBF24]"
+                    className="w-full px-3 py-2 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#B8F23D]"
                   />
                 </div>
                 <div>
@@ -614,7 +597,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
                     value={filters.maxChapters}
                     onChange={(e) => setFilters(prev => ({ ...prev, maxChapters: parseInt(e.target.value) || 1000 }))}
                     min="0"
-                    className="w-full px-3 py-2 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#FBBF24]"
+                    className="w-full px-3 py-2 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#B8F23D]"
                   />
                 </div>
               </div>
@@ -622,7 +605,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
 
             <button
               onClick={handleSearch}
-              className="w-full bg-[#FBBF24] text-[#1E3A8A] py-3 rounded-xl font-bold border-3 border-black hover:scale-105 transition-all"
+              className="w-full bg-[#B8F23D] text-[#171717] py-3 rounded-xl font-bold border-3 border-black hover:scale-105 transition-all"
             >
               Aplicar Filtros
             </button>
@@ -634,10 +617,10 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
           <div className="space-y-4">
             {/* Buscas Recentes */}
             {recentSearches.length > 0 && (
-              <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #1E3A8A' }}>
+              <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #171717' }}>
                 <div className="flex items-center gap-2 mb-3">
-                  <Clock size={20} className="text-[#1E3A8A]" />
-                  <h3 className="font-black text-[#1E3A8A]">Buscas Recentes</h3>
+                  <Clock size={20} className="text-[#171717]" />
+                  <h3 className="font-black text-[#171717]">Buscas Recentes</h3>
                 </div>
                 <div className="space-y-2">
                   {recentSearches.map((search, index) => (
@@ -647,7 +630,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
                         setSearchQuery(search);
                         handleSearch();
                       }}
-                      className="w-full text-left px-3 py-2 rounded-xl hover:bg-[#FBBF24]/20 transition-all font-semibold text-gray-700"
+                      className="w-full text-left px-3 py-2 rounded-xl hover:bg-[#B8F23D]/20 transition-all font-semibold text-gray-700"
                     >
                       {search}
                     </button>
@@ -656,11 +639,11 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
               </div>
             )}
 
-            {/* Tags em Alta */}
-            <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #FBBF24' }}>
+            {/* Explore por tema */}
+            <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #B8F23D' }}>
               <div className="flex items-center gap-2 mb-3">
-                <TrendingUp size={20} className="text-[#FBBF24]" />
-                <h3 className="font-black text-[#1E3A8A]">Tags em Alta</h3>
+                <TrendingUp size={20} className="text-[#B8F23D]" />
+                <h3 className="font-black text-[#171717]">Explore por tema</h3>
               </div>
               <div className="flex flex-wrap gap-2">
                 {TRENDING_TAGS.map(tag => (
@@ -670,7 +653,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
                       setSearchQuery(tag);
                       handleSearch();
                     }}
-                    className="px-4 py-2 bg-[#FBBF24]/20 border-2 border-[#FBBF24] rounded-full text-sm font-bold text-[#1E3A8A] hover:bg-[#FBBF24] hover:scale-105 transition-all"
+                    className="px-4 py-2 bg-[#B8F23D]/20 border-2 border-[#B8F23D] rounded-full text-sm font-bold text-[#171717] hover:bg-[#B8F23D] hover:scale-105 transition-all"
                   >
                     {tag}
                   </button>
@@ -693,7 +676,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
                     </p>
                     <div className="space-y-4">
                       {workResults.map((work, index) => {
-                        const colors = ['#FBBF24', '#DB2777', '#1E3A8A'];
+                        const colors = ['#B8F23D', '#E9553F', '#171717'];
                         const borderColor = colors[index % 3];
 
                         return (
@@ -710,7 +693,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
                                 className="w-20 h-28 object-cover rounded-lg border-2 border-black"
                               />
                               <div className="flex-1">
-                                <h3 className="text-lg font-black text-[#1E3A8A] mb-1">
+                                <h3 className="text-lg font-black text-[#171717] mb-1">
                                   {work.title}
                                 </h3>
                                 <p className="text-sm text-gray-600 font-semibold mb-2">
@@ -725,16 +708,16 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
                                   {work.tags?.slice(0, 3).map(tag => (
                                     <span
                                       key={tag}
-                                      className="px-2 py-1 bg-[#FBBF24]/20 rounded-full text-xs font-bold text-[#1E3A8A]"
+                                      className="px-2 py-1 bg-[#B8F23D]/20 rounded-full text-xs font-bold text-[#171717]"
                                     >
                                       {tag}
                                     </span>
                                   ))}
                                 </div>
                                 <div className="flex items-center gap-3 text-xs text-gray-500 font-bold">
-                                  <span>📖 {work.chapters?.length || 0} cap.</span>
-                                  <span>👁️ {(work.views || 0).toLocaleString()}</span>
-                                  <span>❤️ {(work.likes || 0).toLocaleString()}</span>
+                                  <span> {work.chapters?.length || 0} cap.</span>
+                                  <span> {(work.views || 0).toLocaleString()}</span>
+                                  <span>❤ {(work.likes || 0).toLocaleString()}</span>
                                 </div>
                               </div>
                             </div>
@@ -766,7 +749,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
                         <div
                           key={post.id}
                           className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg"
-                          style={{ boxShadow: '6px 6px 0px #DB2777' }}
+                          style={{ boxShadow: '6px 6px 0px #E9553F' }}
                         >
                           <div className="flex items-center gap-3 mb-3">
                             <img
@@ -775,7 +758,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
                               className="w-10 h-10 rounded-full border-2 border-black"
                             />
                             <div>
-                              <p className="font-bold text-[#1E3A8A]">{post.author.name}</p>
+                              <p className="font-bold text-[#171717]">{post.author.name}</p>
                               <p className="text-xs text-gray-500 font-semibold">
                                 {new Date(post.createdAt).toLocaleDateString()}
                               </p>
@@ -821,7 +804,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
                           key={u.id}
                           onClick={() => onViewProfile(u)}
                           className="bg-white rounded-2xl p-4 border-4 border-black cursor-pointer hover:scale-105 transition-all shadow-lg flex items-center gap-4"
-                          style={{ boxShadow: '6px 6px 0px #1E3A8A' }}
+                          style={{ boxShadow: '6px 6px 0px #171717' }}
                         >
                           <img
                             src={u.avatar}
@@ -829,7 +812,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
                             className="w-16 h-16 rounded-full border-3 border-black"
                           />
                           <div className="flex-1">
-                            <h3 className="font-black text-[#1E3A8A]">{u.name}</h3>
+                            <h3 className="font-black text-[#171717]">{u.name}</h3>
                             <p className="text-sm text-gray-600 font-semibold">{u.username}</p>
                             {u.bio && (
                               <p className="text-xs text-gray-500 mt-1 line-clamp-1 font-semibold">
@@ -838,7 +821,7 @@ export function Search({ user, onNavigate, onViewWork, onViewProfile }: SearchPr
                             )}
                           </div>
                           <div className="text-center">
-                            <p className="text-lg font-black text-[#1E3A8A]">
+                            <p className="text-lg font-black text-[#171717]">
                               {(u.followers || 0).toLocaleString()}
                             </p>
                             <p className="text-xs text-gray-600 font-bold">seguidores</p>

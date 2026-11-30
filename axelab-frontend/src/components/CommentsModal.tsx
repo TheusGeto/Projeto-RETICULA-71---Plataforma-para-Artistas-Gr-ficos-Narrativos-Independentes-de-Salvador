@@ -1,3 +1,4 @@
+import { LikeIcon, CommentIcon } from './CustomIcons';
 import { useState, useEffect, useRef, FormEvent } from 'react';
 import { X, Heart, Send } from 'lucide-react';
 import { Comment, CommentableType, loadComments, addComment, toggleCommentLike } from '../utils/commentsManager';
@@ -27,6 +28,25 @@ export function CommentsModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+      if (event.key !== 'Tab') return;
+      const elements = dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled),textarea');
+      if (!elements?.length) return;
+      const first = elements[0], last = elements[elements.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = overflow; document.removeEventListener('keydown', onKey); previous?.focus(); };
+  }, [isOpen, onClose]);
 
   // Carregar comentários quando o modal abre ou o itemId muda
   useEffect(() => {
@@ -116,7 +136,7 @@ export function CommentsModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+    <div className="r-comments fixed inset-0 z-[110] flex items-end sm:items-center justify-center">
       {/* Overlay */}
       <div 
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
@@ -124,18 +144,19 @@ export function CommentsModal({
       ></div>
 
       {/* Modal */}
-      <div className="relative bg-white w-full sm:max-w-lg sm:mx-4 rounded-t-3xl sm:rounded-3xl shadow-2xl border-4 border-black max-h-[85vh] flex flex-col"
-        style={{ boxShadow: '8px 8px 0px #1E3A8A' }}
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="comments-title" className="r-comment-dialog relative bg-white w-full sm:max-w-lg sm:mx-4 rounded-t-3xl sm:rounded-3xl shadow-2xl border-4 border-black max-h-[85vh] flex flex-col"
+        style={{ boxShadow: '8px 8px 0px #171717' }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b-4 border-[#FBBF24] bg-gradient-to-r from-[#FBBF24]/20 to-[#DB2777]/20">
+        <div className="flex items-center justify-between p-4 border-b-4 border-[#B8F23D] bg-gradient-to-r from-[#B8F23D]/20 to-[#E9553F]/20">
           <div className="flex-1">
-            <h3 className="font-bold text-[#1E3A8A] text-lg">💬 Comentários</h3>
+            <h3 id="comments-title" className="font-bold text-[#171717] text-lg">Comentários</h3>
             <p className="text-sm text-gray-600 truncate">{itemTitle}</p>
           </div>
           <button
             onClick={onClose}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-black text-white hover:bg-[#DB2777] transition-all"
+            aria-label="Fechar comentários"
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-black text-white hover:bg-[#E9553F] transition-all"
           >
             <X size={20} />
           </button>
@@ -145,15 +166,15 @@ export function CommentsModal({
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {comments.length === 0 ? (
             <div className="text-center py-12">
-              <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-[#FBBF24]/20 flex items-center justify-center border-4 border-[#FBBF24]/40">
-                <span className="text-4xl">💭</span>
+              <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-[#B8F23D]/20 flex items-center justify-center border-4 border-[#B8F23D]/40">
+                <CommentIcon size={34}/>
               </div>
               <p className="text-gray-500 font-semibold">Nenhum comentário ainda</p>
               <p className="text-sm text-gray-400 mt-1">Seja o primeiro a comentar!</p>
             </div>
           ) : (
             comments.map((comment, index) => {
-              const borderColors = ['#FBBF24', '#DB2777', '#1E3A8A'];
+              const borderColors = ['#B8F23D', '#E9553F', '#171717'];
               const borderColor = borderColors[index % 3];
               
               return (
@@ -180,7 +201,7 @@ export function CommentsModal({
                     {/* Content */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="font-bold text-sm text-[#1E3A8A]">
+                        <span className="font-bold text-sm text-[#171717]">
                           {comment.author.name}
                         </span>
                         <span className="text-xs text-gray-500">
@@ -194,12 +215,12 @@ export function CommentsModal({
                       {/* Actions */}
                       <div className="flex items-center gap-4 mt-2">
                         <button
-                          onClick={() => handleLikeComment(comment.id)}
-                          className="flex items-center gap-1 text-xs text-gray-600 hover:text-[#DB2777] transition-colors"
+                          aria-label="Curtir comentário" onClick={() => handleLikeComment(comment.id)}
+                          className="flex items-center gap-1 text-xs text-gray-600 hover:text-[#E9553F] transition-colors"
                         >
-                          <Heart 
-                            size={14} 
-                            className={comment.likes > 0 ? 'fill-[#DB2777] text-[#DB2777]' : ''}
+                          <LikeIcon 
+                            size={20} 
+                            className="text-[#E9553F]"
                           />
                           {comment.likes > 0 && (
                             <span className="font-bold">{comment.likes}</span>
@@ -215,7 +236,7 @@ export function CommentsModal({
         </div>
 
         {/* Input Area */}
-        <div className="p-4 border-t-4 border-[#1E3A8A] bg-gradient-to-r from-[#1E3A8A]/5 to-[#FBBF24]/5">
+        <div className="p-4 border-t-4 border-[#171717] bg-gradient-to-r from-[#171717]/5 to-[#B8F23D]/5">
           <form onSubmit={handleSubmit} className="flex gap-2">
             {/* User Avatar */}
             <div className="flex-shrink-0 pt-1">
@@ -231,11 +252,11 @@ export function CommentsModal({
             {/* Input */}
             <div className="flex-1 flex gap-2">
               <textarea
-                ref={textareaRef}
+                aria-label="Escreva um comentário" ref={textareaRef}
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
                 placeholder="Adicione um comentário..."
-                className="flex-1 px-4 py-3 border-3 border-black rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-[#FBBF24] bg-white text-sm"
+                className="flex-1 px-4 py-3 border-3 border-black rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-[#B8F23D] bg-white text-sm"
                 rows={1}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey) {
@@ -247,10 +268,10 @@ export function CommentsModal({
               
               {/* Send Button */}
               <button
-                type="submit"
+                aria-label="Enviar comentário" type="submit"
                 disabled={!newComment.trim() || isSubmitting}
-                className="w-12 h-12 flex items-center justify-center rounded-full bg-[#1E3A8A] text-white hover:bg-[#DB2777] disabled:bg-gray-300 disabled:cursor-not-allowed transition-all border-3 border-black relative"
-                style={{ boxShadow: '3px 3px 0px #FBBF24' }}
+                className="w-12 h-12 flex items-center justify-center rounded-full bg-[#171717] text-white hover:bg-[#E9553F] disabled:bg-gray-300 disabled:cursor-not-allowed transition-all border-3 border-black relative"
+                style={{ boxShadow: '3px 3px 0px #B8F23D' }}
               >
                 <Send size={20} className={isSubmitting ? 'animate-pulse' : ''} />
               </button>

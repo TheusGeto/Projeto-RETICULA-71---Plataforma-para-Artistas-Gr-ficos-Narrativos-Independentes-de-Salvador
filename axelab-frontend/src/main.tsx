@@ -11,3 +11,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </BrowserRouter>
   </React.StrictMode>,
 )
+import './styles/reticula.css';
+import './styles/reticula-content.css';
+import './styles/reticula-color.css';
+import './styles/reticula-studio.css';
+import './styles/reticula-signup.css';

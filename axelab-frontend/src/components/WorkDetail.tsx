@@ -1,3 +1,4 @@
+import { SectionHeading } from './SectionHeading';
 import { useState, useEffect } from 'react';
 import { Work, Screen } from '../App';
 import { ArrowLeft, Eye, Clock, User } from 'lucide-react';
@@ -51,15 +52,15 @@ export function WorkDetail({ work, currentUserId, onNavigate, onBack, onStartRea
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF8E7] pb-20">
+    <div className="r-content-page r-work-detail min-h-screen bg-[#F4F0E8] pb-20">
       {/* Alert de Sem Capítulos */}
       {showNoChaptersAlert && (
         <div className="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 animate-bounce">
-          <div className="bg-[#DB2777] text-white px-6 py-4 rounded-2xl shadow-2xl border-4 border-black max-w-sm">
+          <div className="bg-[#E9553F] text-white px-6 py-4 rounded-2xl shadow-2xl border-4 border-black max-w-sm">
             <div className="flex items-center gap-3">
-              <div className="text-3xl">📚</div>
+              <div className="text-3xl"></div>
               <div>
-                <p className="font-black text-sm">Ops! Nada para ler ainda 😅</p>
+                <p className="font-black text-sm">Ops! Nada para ler ainda </p>
                 <p className="text-xs font-semibold mt-1 opacity-90">
                   Esta obra ainda não tem capítulos publicados
                 </p>
@@ -69,44 +70,21 @@ export function WorkDetail({ work, currentUserId, onNavigate, onBack, onStartRea
         </div>
       )}
 
-      {/* Header com tema de leitura */}
-      <div className="bg-white border-b-4 border-[#DB2777] p-2 sticky top-0 z-40 shadow-xl relative overflow-hidden">
-        {/* Padrão de páginas abertas */}
-        <div className="absolute inset-0 opacity-5">
-          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <pattern id="book-pages" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
-              <path d="M30,10 L30,50 M20,20 L40,20 M20,30 L40,30 M20,40 L40,40" stroke="#1E3A8A" strokeWidth="1"/>
-            </pattern>
-            <rect width="100%" height="100%" fill="url(#book-pages)"/>
-          </svg>
-        </div>
-        
-        <div className="max-w-lg mx-auto flex items-center gap-3 relative z-10">
-          <button 
-            onClick={onBack} 
-            className="text-[#1E3A8A] hover:text-[#DB2777] transition-colors p-2 rounded-full hover:bg-[#FBBF24]/20 border-2 border-transparent hover:border-[#1E3A8A]"
-          >
-            <ArrowLeft size={24} />
-          </button>
-          <h1 className="flex-1 text-[#1E3A8A] text-center font-black">📚 Detalhes da Obra</h1>
-          <div className="w-10" />
-        </div>
-      </div>
-
+      <SectionHeading title="Detalhes da obra" subtitle="Cada história tem um universo. Entre neste." eyebrow="LEITURAS / NARRATIVAS INDEPENDENTES" onBack={onBack}/>
       <div className="max-w-lg mx-auto">
         {/* Capa e Info Principal */}
-        <div className="relative bg-white p-6 border-b-4 border-[#FBBF24]">
+        <div className="relative bg-white p-6 border-b-4 border-[#B8F23D]">
           {/* Padrão de fundo sutil */}
           <div className="absolute inset-0 opacity-5" style={{
-            backgroundImage: 'radial-gradient(circle, #1E3A8A 1px, transparent 1px)',
+            backgroundImage: 'radial-gradient(circle, #171717 1px, transparent 1px)',
             backgroundSize: '15px 15px'
           }}></div>
           
-          <div className="flex gap-4 mb-6 relative z-10">
+          <div className="r-work-overview flex gap-4 mb-6 relative z-10">
             {/* Capa com borda estilizada */}
             <div className="relative flex-shrink-0">
               <div className="w-32 h-48 rounded-xl overflow-hidden shadow-2xl border-4 border-black" style={{
-                boxShadow: '6px 6px 0px #FBBF24'
+                boxShadow: '6px 6px 0px #B8F23D'
               }}>
                 <img
                   src={work.cover}
@@ -115,7 +93,7 @@ export function WorkDetail({ work, currentUserId, onNavigate, onBack, onStartRea
                 />
               </div>
               {/* Badge de categoria */}
-              <div className="absolute -top-2 -right-2 bg-[#DB2777] text-white px-3 py-1 rounded-full text-xs font-bold border-2 border-black shadow-md">
+              <div className="absolute -top-2 -right-2 bg-[#E9553F] text-white px-3 py-1 rounded-full text-xs font-bold border-2 border-black shadow-md">
                 {work.category}
               </div>
             </div>
@@ -126,17 +104,17 @@ export function WorkDetail({ work, currentUserId, onNavigate, onBack, onStartRea
               <div className="space-y-2 text-sm">
                 <button 
                   onClick={onViewProfile}
-                  className="flex items-center gap-2 text-gray-700 hover:text-[#DB2777] transition-colors font-semibold"
+                  className="flex items-center gap-2 text-gray-700 hover:text-[#E9553F] transition-colors font-semibold"
                 >
-                  <User size={14} className="text-[#DB2777]" />
+                  <User size={14} className="text-[#E9553F]" />
                   <span>{work.artist.name}</span>
                 </button>
                 <div className="flex items-center gap-2 text-gray-700">
-                  <Eye size={14} className="text-[#FBBF24]" />
-                    <span className="font-semibold">{(work.views ?? 0).toLocaleString()} views</span>
+                  <Eye size={14} className="text-[#B8F23D]" />
+                    <span className="font-semibold">{(work.views ?? 0).toLocaleString()} leituras</span>
                   </div>
                   <div className="flex items-center gap-2 text-gray-700">
-                    <LikeIcon size={14} className="text-[#DB2777]" />
+                    <LikeIcon size={14} className="text-[#E9553F]" />
                     <span className="font-semibold">{(likesCount ?? 0).toLocaleString()} curtidas</span>
                 </div>
               </div>
@@ -144,7 +122,7 @@ export function WorkDetail({ work, currentUserId, onNavigate, onBack, onStartRea
               {/* Tags */}
               <div className="flex flex-wrap gap-2 mt-3">
                 {work.tags.map((tag, index) => {
-                  const colors = ['#FBBF24', '#DB2777', '#1E3A8A'];
+                  const colors = ['#B8F23D', '#E9553F', '#171717'];
                   const bgColor = colors[index % 3];
                   return (
                     <span
@@ -152,7 +130,7 @@ export function WorkDetail({ work, currentUserId, onNavigate, onBack, onStartRea
                       className="px-3 py-1 rounded-full text-xs font-bold border-2 border-black"
                       style={{
                         backgroundColor: `${bgColor}30`,
-                        color: bgColor
+                        color: '#171717'
                       }}
                     >
                       {tag}
@@ -167,23 +145,22 @@ export function WorkDetail({ work, currentUserId, onNavigate, onBack, onStartRea
           <div className="flex gap-3 relative z-10">
             <button
               onClick={() => handleStartReading(0)}
-              className="flex-1 bg-[#FBBF24] text-[#1E3A8A] py-3.5 rounded-xl hover:scale-105 transition-all font-black border-3 border-black shadow-md"
+              className="flex-1 bg-[#B8F23D] text-[#171717] py-3.5 rounded-xl hover:scale-105 transition-all font-black border-3 border-black shadow-md"
               style={{
-                boxShadow: '4px 4px 0px #1E3A8A'
+                boxShadow: '4px 4px 0px #171717'
               }}
             >
-              📖 Ler do Cap. 1
+              Começar leitura
             </button>
             <button
+              aria-label="Curtir obra"
+              aria-pressed={isLiked}
               onClick={handleLikeToggle}
               className={`w-14 h-14 rounded-xl flex items-center justify-center transition-all border-3 border-black shadow-md hover:scale-110 ${
-                isLiked ? 'bg-[#DB2777] text-white' : 'bg-white text-gray-700'
+                isLiked ? 'bg-[#E9553F] text-white' : 'bg-white text-gray-700'
               }`}
             >
               <LikeIcon size={24} filled={isLiked} />
-            </button>
-            <button className="w-14 h-14 bg-white text-gray-700 rounded-xl flex items-center justify-center hover:scale-110 transition-all border-3 border-black shadow-md">
-              <ShareIcon size={24} />
             </button>
           </div>
         </div>
@@ -195,21 +172,21 @@ export function WorkDetail({ work, currentUserId, onNavigate, onBack, onStartRea
               onClick={() => setActiveTab('chapters')}
               className={`flex-1 py-3 text-sm transition-all font-bold ${
                 activeTab === 'chapters'
-                  ? 'text-[#1E3A8A] border-b-4 border-[#FBBF24] bg-[#FBBF24]/10'
+                  ? 'text-[#171717] border-b-4 border-[#B8F23D] bg-[#B8F23D]/10'
                   : 'text-gray-600 hover:bg-gray-50'
               }`}
             >
-              📑 Capítulos
+              Capítulos
             </button>
             <button
               onClick={() => setActiveTab('about')}
               className={`flex-1 py-3 text-sm transition-all font-bold ${
                 activeTab === 'about'
-                  ? 'text-[#1E3A8A] border-b-4 border-[#DB2777] bg-[#DB2777]/10'
+                  ? 'text-[#171717] border-b-4 border-[#E9553F] bg-[#E9553F]/10'
                   : 'text-gray-600 hover:bg-gray-50'
               }`}
             >
-              ℹ️ Sobre
+              ℹ Sobre
             </button>
           </div>
         </div>
@@ -220,7 +197,7 @@ export function WorkDetail({ work, currentUserId, onNavigate, onBack, onStartRea
             <div className="space-y-3">
               {hasChapters ? (
                 chapters.map((chapter, index) => {
-                  const colors = ['#FBBF24', '#DB2777', '#1E3A8A'];
+                  const colors = ['#B8F23D', '#E9553F', '#171717'];
                   const borderColor = colors[index % 3];
                   
                   // Formatar data de publicação
@@ -257,8 +234,8 @@ export function WorkDetail({ work, currentUserId, onNavigate, onBack, onStartRea
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
                             <h3 className="text-gray-900 text-sm font-bold">{chapter.title}</h3>
                             {index === 0 && (
-                              <span className="bg-[#DB2777] text-white px-2 py-1 rounded-full text-xs font-bold animate-pulse border-2 border-black">
-                                🔥 Novo
+                              <span className="bg-[#E9553F] text-white px-2 py-1 rounded-full text-xs font-bold animate-pulse border-2 border-black">
+                                 Novo
                               </span>
                             )}
                           </div>
@@ -268,7 +245,7 @@ export function WorkDetail({ work, currentUserId, onNavigate, onBack, onStartRea
                               {publishDate}
                             </div>
                             <div>
-                              📄 {pageCount} página{pageCount !== 1 ? 's' : ''}
+                               {pageCount} página{pageCount !== 1 ? 's' : ''}
                             </div>
                           </div>
                         </div>
@@ -283,10 +260,10 @@ export function WorkDetail({ work, currentUserId, onNavigate, onBack, onStartRea
                             className="w-10 h-10 rounded-full bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white flex items-center justify-center transition-all border-2 border-red-500 font-bold opacity-0 group-hover:opacity-100"
                             title="Deletar capítulo"
                           >
-                            🗑️
+                            
                           </button>
                         ) : (
-                          <div className="text-gray-400 group-hover:text-[#1E3A8A] transition-colors text-2xl font-bold">
+                          <div className="text-gray-400 group-hover:text-[#171717] transition-colors text-2xl font-bold">
                             →
                           </div>
                         )}
@@ -295,15 +272,15 @@ export function WorkDetail({ work, currentUserId, onNavigate, onBack, onStartRea
                   );
                 })
               ) : (
-                <div className="bg-white rounded-2xl p-6 text-center border-4 border-dashed border-[#DB2777] relative overflow-hidden">
+                <div className="bg-white rounded-2xl p-6 text-center border-4 border-dashed border-[#E9553F] relative overflow-hidden">
                   {/* Padrão de fundo */}
                   <div className="absolute inset-0 opacity-5" style={{
-                    backgroundImage: 'radial-gradient(circle, #DB2777 2px, transparent 2px)',
+                    backgroundImage: 'radial-gradient(circle, #E9553F 2px, transparent 2px)',
                     backgroundSize: '20px 20px'
                   }}></div>
                   
                   <div className="relative z-10">
-                    <div className="text-5xl mb-2">📖</div>
+                    <div className="text-5xl mb-2"></div>
                     <p className="text-gray-900 mb-1 font-bold">Nenhum capítulo publicado ainda</p>
                     <p className="text-sm text-gray-700 font-semibold">
                       Esta obra ainda não possui capítulos
@@ -318,7 +295,7 @@ export function WorkDetail({ work, currentUserId, onNavigate, onBack, onStartRea
             <div className="space-y-4">
               {/* Sinopse */}
               <div className="bg-white rounded-xl p-5 shadow-md relative overflow-hidden border-4 border-black" style={{
-                boxShadow: '4px 4px 0px #FBBF24'
+                boxShadow: '4px 4px 0px #B8F23D'
               }}>
                 <InkSplash position="top-right" color="blue" />
                 <h3 className="text-gray-800 mb-2 text-sm">Sinopse</h3>
@@ -337,7 +314,7 @@ export function WorkDetail({ work, currentUserId, onNavigate, onBack, onStartRea
                   <img
                     src={work.artist.avatar}
                     alt={work.artist.name}
-                    className="w-12 h-12 rounded-full border-2 border-[#FBBF24] object-cover"
+                    className="w-12 h-12 rounded-full border-2 border-[#B8F23D] object-cover"
                   />
                   <div className="flex-1">
                     <p className="text-gray-800 text-sm">{work.artist.name}</p>
@@ -346,24 +323,24 @@ export function WorkDetail({ work, currentUserId, onNavigate, onBack, onStartRea
                       {(work.artist.followers ?? 0).toLocaleString()} seguidores
                     </p>
                   </div>
-                  <div className="text-[#FBBF24]">→</div>
+                  <div className="text-[#B8F23D]">→</div>
                 </div>
               </div>
 
               {/* Estatísticas */}
-              <div className="bg-gradient-to-br from-[#1E3A8A]/5 to-[#DB2777]/5 rounded-2xl p-4 border border-gray-100">
+              <div className="bg-gradient-to-br from-[#171717]/5 to-[#E9553F]/5 rounded-2xl p-4 border border-gray-100">
                 <h3 className="text-gray-800 mb-3 text-sm">Estatísticas</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="text-center">
-                    <div className="text-[#1E3A8A]">{chapters.length}</div>
+                    <div className="text-[#171717]">{chapters.length}</div>
                     <p className="text-xs text-gray-600 mt-1">Capítulos</p>
                   </div>
                   <div className="text-center">
-                    <div className="text-[#DB2777]">{(likesCount ?? 0).toLocaleString()}</div>
+                    <div className="text-[#E9553F]">{(likesCount ?? 0).toLocaleString()}</div>
                     <p className="text-xs text-gray-600 mt-1">Curtidas</p>
                   </div>
                   <div className="text-center">
-                    <div className="text-[#FBBF24]">{(work.views ?? 0).toLocaleString()}</div>
+                    <div className="text-[#B8F23D]">{(work.views ?? 0).toLocaleString()}</div>
                     <p className="text-xs text-gray-600 mt-1">Leituras</p>
                   </div>
                 </div>

@@ -1,3 +1,5 @@
+import { CreativeHub } from './components/CreativeHub';
+import { AppBar } from './components/AppBar';
 import { useState, useEffect } from 'react';
 import { Login } from './components/Login';
 import { Register, type RegisterData } from './components/Register';
@@ -23,6 +25,7 @@ import {
   registerUser,
   loginUser,
   fetchCurrentUser,
+  fetchUserProfile,
   updateUserProfile,
   saveSettings,
   fetchSettings,
@@ -36,7 +39,7 @@ import {
 } from './services/api';
 
 export type UserType = 'artist' | 'fan';
-export type Screen = 'login' | 'register' | 'signupMethod' | 'registerProfile' | 'home' | 'profile' | 'viewProfile' | 'publish' | 'reader' | 'explore' | 'search' | 'stories' | 'workDetail' | 'messages' | 'chatWindow' | 'notifications' | 'editProfile' | 'shareProfile' | 'settings';
+export type Screen = 'projects' | 'colab' | 'journey' | 'login' | 'register' | 'signupMethod' | 'registerProfile' | 'home' | 'profile' | 'viewProfile' | 'publish' | 'reader' | 'explore' | 'search' | 'stories' | 'workDetail' | 'messages' | 'chatWindow' | 'notifications' | 'editProfile' | 'shareProfile' | 'settings';
 
 
 export interface User {
@@ -109,6 +112,7 @@ export interface Post {
 
 function App() {
   const [currentScreen, setCurrentScreen] = useState<Screen>('login');
+  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }, [currentScreen]);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [selectedWork, setSelectedWork] = useState<Work | null>(null);
   const [selectedChapterIndex, setSelectedChapterIndex] = useState<number>(0);
@@ -169,7 +173,7 @@ function App() {
           setCurrentUser(loggedUser);
           // Tentar restaurar a tela anterior, ou ir para home
           const savedScreen = localStorage.getItem('axlab_current_screen') as Screen;
-          setCurrentScreen(savedScreen && savedScreen !== 'login' ? savedScreen : 'home');
+          setCurrentScreen(['home','projects','colab','journey','profile','explore','stories','search','notifications','messages'].includes(savedScreen) ? savedScreen : 'home');
         } catch (error) {
           // Token inválido ou expirado, limpar e ir para login
           console.error('Falha ao restaurar sessão:', error);
@@ -186,6 +190,16 @@ function App() {
 
     initializeAuth();
   }, []);
+
+  useEffect(() => {
+    if (!currentUser) return;
+    const openLink = () => {
+      const id = new URLSearchParams(window.location.hash.slice(1)).get('profile');
+      if (id) fetchUserProfile(id).then(profile => { setViewingProfile(profile); setCurrentScreen('viewProfile'); }).catch(() => setCurrentScreen('home'));
+    };
+    openLink(); window.addEventListener('hashchange', openLink);
+    return () => window.removeEventListener('hashchange', openLink);
+  }, [currentUser?.id]);
 
   const handleRegister = async (userData: RegisterData) => {
     const body = {
@@ -439,11 +453,13 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className={currentUser ? 'reticula-app authenticated min-h-screen' : 'reticula-app min-h-screen'}>
+      {currentUser && <AppBar user={currentUser} currentScreen={currentScreen} onNavigate={handleNavigate} onLogout={handleLogout}/>}
+      {currentUser && ['projects','colab','journey'].includes(currentScreen) && <CreativeHub user={currentUser} screen={currentScreen as 'projects'|'colab'|'journey'} onNavigate={handleNavigate} onOpenChat={handleOpenChat} onViewWork={handleViewWork}/>}
       {currentScreen === 'login' && (
         <Login 
           onLogin={handleLogin} 
-          onRegister={() => setCurrentScreen('signupMethod')}
+          onRegister={() => setCurrentScreen('register')}
         />
       )}
       {currentScreen === 'signupMethod' && (

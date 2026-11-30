@@ -105,12 +105,12 @@ export function ChatWindow({ currentUser, otherUser, onBack }: ChatWindowProps) 
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF8E7] flex flex-col">
-      <div className="bg-white border-b-4 border-[#DB2777] p-4 sticky top-0 z-40 shadow-xl">
+    <div className="min-h-screen bg-[#F4F0E8] flex flex-col">
+      <div className="bg-white border-b-4 border-[#E9553F] p-4 sticky top-0 z-40 shadow-xl">
         <div className="max-w-lg mx-auto flex items-center gap-3">
           <button
             onClick={onBack}
-            className="text-[#1E3A8A] hover:text-[#DB2777] transition-colors p-2 rounded-full hover:bg-[#FBBF24]/20 border-2 border-transparent hover:border-[#1E3A8A]"
+            className="text-[#171717] hover:text-[#E9553F] transition-colors p-2 rounded-full hover:bg-[#B8F23D]/20 border-2 border-transparent hover:border-[#171717]"
           >
             <ArrowLeft size={24} />
           </button>
@@ -124,11 +124,11 @@ export function ChatWindow({ currentUser, otherUser, onBack }: ChatWindowProps) 
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-[#FBBF24] rounded-full border-2 border-white"></div>
+              <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-[#B8F23D] rounded-full border-2 border-white"></div>
             </div>
 
             <div className="flex-1 min-w-0">
-              <h2 className="text-[#1E3A8A] font-black text-sm truncate">
+              <h2 className="text-[#171717] font-black text-sm truncate">
                 {otherUser.name}
               </h2>
               <p className="text-xs text-gray-600 font-semibold truncate">
@@ -163,11 +163,11 @@ export function ChatWindow({ currentUser, otherUser, onBack }: ChatWindowProps) 
                   <div
                     className={`px-4 py-2.5 rounded-2xl border-3 border-black shadow-md ${
                       isSent
-                        ? 'bg-[#FBBF24] text-[#1E3A8A] rounded-br-sm'
+                        ? 'bg-[#B8F23D] text-[#171717] rounded-br-sm'
                         : 'bg-white text-gray-800 rounded-bl-sm'
                     }`}
                     style={{
-                      boxShadow: isSent ? '3px 3px 0px #DB2777' : '3px 3px 0px #1E3A8A'
+                      boxShadow: isSent ? '3px 3px 0px #E9553F' : '3px 3px 0px #171717'
                     }}
                   >
                     <p className="text-sm font-semibold break-words whitespace-pre-wrap">
@@ -175,7 +175,7 @@ export function ChatWindow({ currentUser, otherUser, onBack }: ChatWindowProps) 
                     </p>
 
                     <div className="flex items-center justify-end gap-1 mt-1">
-                      <span className={`text-[10px] font-bold ${isSent ? 'text-[#1E3A8A]/70' : 'text-gray-500'}`}>
+                      <span className={`text-[10px] font-bold ${isSent ? 'text-[#171717]/70' : 'text-gray-500'}`}>
                         {formatTime(message.timestamp)}
                       </span>
                     </div>
@@ -188,7 +188,7 @@ export function ChatWindow({ currentUser, otherUser, onBack }: ChatWindowProps) 
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="bg-white border-t-4 border-[#DB2777] p-4 sticky bottom-0 shadow-2xl">
+      <div className="bg-white border-t-4 border-[#E9553F] p-4 sticky bottom-0 shadow-2xl">
         <div className="max-w-lg mx-auto">
           <div className="flex items-center gap-2 bg-white p-2 rounded-3xl border-3 border-black shadow-md">
             <textarea
@@ -196,12 +196,12 @@ export function ChatWindow({ currentUser, otherUser, onBack }: ChatWindowProps) 
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyPress}
               placeholder="Escreva sua mensagem..."
-              className="flex-1 resize-none bg-transparent outline-none text-sm font-semibold text-[#1E3A8A] placeholder:text-gray-400"
+              className="flex-1 resize-none bg-transparent outline-none text-sm font-semibold text-[#171717] placeholder:text-gray-400"
               rows={1}
             />
             <button
               onClick={handleSendMessage}
-              className="bg-[#DB2777] text-white p-3 rounded-full border-2 border-black hover:bg-[#1E3A8A] transition-colors"
+              className="bg-[#E9553F] text-white p-3 rounded-full border-2 border-black hover:bg-[#171717] transition-colors"
             >
               <Send size={20} />
             </button>

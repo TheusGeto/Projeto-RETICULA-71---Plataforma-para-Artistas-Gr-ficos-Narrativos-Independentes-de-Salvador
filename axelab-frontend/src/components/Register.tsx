@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Eye, EyeOff, User, Mail, Lock, MapPin, Sparkles } from 'lucide-react';
 import { UserType } from '../App';
-import symbolLogo from '../assets/simboloaxelab.png';
+import symbolLogo from '../assets/reticula-symbol.png';
+import { SignupFrame } from './SignupFrame';
+import { Camera, PencilRuler, BookOpen, ArrowRight } from 'lucide-react';
 
 interface RegisterProps {
   onRegister: (userData: RegisterData) => Promise<void>;
@@ -42,12 +44,14 @@ export function Register({ onRegister, onBackToLogin }: RegisterProps) {
     userType: 'artist',
     location: 'Salvador, BA',
     bio: '',
-    avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&h=400&fit=crop',
+    avatar: symbolLogo,
     banner: ''
   });
   
   const [confirmPassword, setConfirmPassword] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => { window.scrollTo({top:0,behavior:'instant'}); }, [step]);
 
   const validateStep1 = () => {
     const newErrors: Record<string, string> = {};
@@ -58,8 +62,8 @@ export function Register({ onRegister, onBackToLogin }: RegisterProps) {
     
     if (!formData.username.trim()) {
       newErrors.username = 'Nome de usuário é obrigatório';
-    } else if (formData.username.length < 3) {
-      newErrors.username = 'Mínimo de 3 caracteres';
+    } else if (!/^[a-zA-Z0-9_.]{3,100}$/.test(formData.username)) {
+      newErrors.username = 'Use de 3 a 100 letras, números, pontos ou sublinhados.';
     }
     
     if (!formData.email.trim()) {
@@ -90,6 +94,9 @@ export function Register({ onRegister, onBackToLogin }: RegisterProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
+    if (step === 1) { handleNextStep(); return; }
+    if (!validateStep1()) { setStep(1); return; }
     setSuccessMessage('');
     setServerError('');
     
@@ -107,7 +114,7 @@ export function Register({ onRegister, onBackToLogin }: RegisterProps) {
     
     try {
       await onRegister(finalData);
-      setSuccessMessage('✅ Conta criada com sucesso! Redirecionando para o login...');
+      setSuccessMessage('Conta criada! Você já pode entrar com seu e-mail e senha.');
       setTimeout(() => {
         onBackToLogin();
       }, 1400);
@@ -118,269 +125,30 @@ export function Register({ onRegister, onBackToLogin }: RegisterProps) {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-[#FFF8E7] flex items-center justify-center p-4 relative overflow-hidden">
-      <div className="absolute inset-0 opacity-5" style={{
-        backgroundImage: 'radial-gradient(circle, #1E3A8A 1px, transparent 1px)',
-        backgroundSize: '20px 20px'
-      }}></div>
-
-      <div className="w-full max-w-md relative z-10">
-        <div className="text-center mb-6">
-          <img 
-            src={symbolLogo}
-            alt="AxéLab" 
-            className="h-16 mx-auto mb-4"
-          />
-          <h1 className="text-3xl font-black text-[#1E3A8A] mb-2">
-            Junte-se ao AxéLab! 🎨
-          </h1>
-          <p className="text-gray-600 font-semibold">
-            {step === 1 ? 'Crie sua conta' : 'Complete seu perfil'}
-          </p>
-        </div>
-
-        <div className="flex gap-2 mb-6">
-          <div className={`h-2 flex-1 rounded-full ${step >= 1 ? 'bg-[#FBBF24]' : 'bg-gray-200'}`}></div>
-          <div className={`h-2 flex-1 rounded-full ${step >= 2 ? 'bg-[#FBBF24]' : 'bg-gray-200'}`}></div>
-        </div>
-
-        <form onSubmit={handleSubmit}>
-          {successMessage && (
-            <div className="bg-green-100 border-3 border-green-500 rounded-xl p-4 mb-6 text-green-700 font-bold text-sm">
-              {successMessage}
-            </div>
-          )}
-
-          {serverError && (
-            <div className="bg-red-100 border-3 border-red-500 rounded-xl p-4 mb-6 text-red-700 font-bold text-sm">
-              ⚠️ {serverError}
-            </div>
-          )}
-
-          {step === 1 ? (
-            <div className="bg-white rounded-2xl p-6 shadow-2xl border-4 border-black" style={{ boxShadow: '8px 8px 0px #FBBF24' }}>
-              <h2 className="text-xl font-black text-[#1E3A8A] mb-4">📝 Dados Básicos</h2>
-
-              <div className="mb-4">
-                <label className="block text-sm font-bold text-gray-700 mb-2">
-                  🙋 Nome Real <span className="text-gray-400 font-normal">(Opcional)</span>
-                </label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-                  <input
-                    type="text"
-                    value={formData.realName}
-                    onChange={(e) => setFormData({ ...formData, realName: e.target.value })}
-                    placeholder="Ex: João Silva"
-                    className="w-full pl-10 pr-4 py-3 border-3 border-black rounded-xl focus:border-[#FBBF24] focus:outline-none focus:ring-4 focus:ring-[#FBBF24]/20 font-semibold"
-                  />
-                </div>
-              </div>
-
-              <div className="mb-4">
-                <label className="block text-sm font-bold text-gray-700 mb-2">
-                  ✨ Nome Artístico <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <Sparkles className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-                  <input
-                    type="text"
-                    value={formData.artistName}
-                    onChange={(e) => setFormData({ ...formData, artistName: e.target.value })}
-                    placeholder="Ex: Artista Baiano"
-                    className="w-full pl-10 pr-4 py-3 border-3 border-black rounded-xl focus:border-[#FBBF24] focus:outline-none focus:ring-4 focus:ring-[#FBBF24]/20 font-semibold"
-                  />
-                </div>
-                {errors.artistName && <p className="text-red-500 text-xs mt-1 font-semibold">{errors.artistName}</p>}
-              </div>
-
-              <div className="mb-4">
-                <label className="block text-sm font-bold text-gray-700 mb-2">
-                  @ Nome de Usuário <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-700 font-bold">@</span>
-                  <input
-                    type="text"
-                    value={formData.username.replace('@', '')}
-                    onChange={(e) => setFormData({ ...formData, username: e.target.value.replace('@', '') })}
-                    placeholder="Ex: artistabaiano"
-                    className="w-full pl-8 pr-4 py-3 border-3 border-black rounded-xl focus:border-[#FBBF24] focus:outline-none focus:ring-4 focus:ring-[#FBBF24]/20 font-semibold"
-                  />
-                </div>
-                {errors.username && <p className="text-red-500 text-xs mt-1 font-semibold">{errors.username}</p>}
-              </div>
-
-              <div className="mb-4">
-                <label className="block text-sm font-bold text-gray-700 mb-2">
-                  📧 Email <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-                  <input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="seu@email.com"
-                    className="w-full pl-10 pr-4 py-3 border-3 border-black rounded-xl focus:border-[#FBBF24] focus:outline-none focus:ring-4 focus:ring-[#FBBF24]/20 font-semibold"
-                  />
-                </div>
-                {errors.email && <p className="text-red-500 text-xs mt-1 font-semibold">{errors.email}</p>}
-              </div>
-
-              <div className="mb-4">
-                <label className="block text-sm font-bold text-gray-700 mb-2">
-                  🔒 Senha <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    placeholder="••••••••"
-                    className="w-full pl-10 pr-12 py-3 border-3 border-black rounded-xl focus:border-[#FBBF24] focus:outline-none focus:ring-4 focus:ring-[#FBBF24]/20 font-semibold"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
-                {errors.password && <p className="text-red-500 text-xs mt-1 font-semibold">{errors.password}</p>}
-              </div>
-
-              <div className="mb-6">
-                <label className="block text-sm font-bold text-gray-700 mb-2">
-                  🔒 Confirmar Senha <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-                  <input
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full pl-10 pr-12 py-3 border-3 border-black rounded-xl focus:border-[#FBBF24] focus:outline-none focus:ring-4 focus:ring-[#FBBF24]/20 font-semibold"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  >
-                    {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
-                {errors.confirmPassword && <p className="text-red-500 text-xs mt-1 font-semibold">{errors.confirmPassword}</p>}
-              </div>
-
-              <button
-                type="button"
-                onClick={handleNextStep}
-                disabled={loading}
-                className="w-full bg-[#FBBF24] text-[#1E3A8A] py-3 rounded-xl hover:scale-105 transition-all text-sm font-black border-3 border-black shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-                style={{ boxShadow: '4px 4px 0px #1E3A8A' }}
-              >
-                Próximo Passo →
-              </button>
-            </div>
-          ) : (
-            <div className="bg-white rounded-2xl p-6 shadow-2xl border-4 border-black" style={{ boxShadow: '8px 8px 0px #DB2777' }}>
-              <h2 className="text-xl font-black text-[#1E3A8A] mb-4">🎨 Seu Perfil</h2>
-
-              <div className="mb-4">
-                <label className="block text-sm font-bold text-gray-700 mb-2">
-                  Você é:
-                </label>
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setFormData({ ...formData, userType: 'artist' })}
-                    className={`p-4 rounded-xl border-3 border-black font-bold transition-all ${
-                      formData.userType === 'artist'
-                        ? 'bg-[#FBBF24] text-[#1E3A8A] scale-105 shadow-md'
-                        : 'bg-white text-gray-700'
-                    }`}
-                  >
-                    🎨 Artista
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFormData({ ...formData, userType: 'fan' })}
-                    className={`p-4 rounded-xl border-3 border-black font-bold transition-all ${
-                      formData.userType === 'fan'
-                        ? 'bg-[#DB2777] text-white scale-105 shadow-md'
-                        : 'bg-white text-gray-700'
-                    }`}
-                  >
-                    ⭐ Fã
-                  </button>
-                </div>
-              </div>
-
-              <div className="mb-4">
-                <label className="block text-sm font-bold text-gray-700 mb-2">
-                  📍 Localização
-                </label>
-                <div className="relative">
-                  <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-                  <input
-                    type="text"
-                    value={formData.location}
-                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                    placeholder="Salvador, BA"
-                    className="w-full pl-10 pr-4 py-3 border-3 border-black rounded-xl focus:border-[#FBBF24] focus:outline-none focus:ring-4 focus:ring-[#FBBF24]/20 font-semibold"
-                  />
-                </div>
-              </div>
-
-              <div className="mb-6">
-                <label className="block text-sm font-bold text-gray-700 mb-2">
-                  💬 Bio (Opcional)
-                </label>
-                <textarea
-                  value={formData.bio}
-                  onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                  placeholder="Conte um pouco sobre você..."
-                  rows={3}
-                  className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#FBBF24] focus:outline-none focus:ring-4 focus:ring-[#FBBF24]/20 font-semibold resize-none"
-                />
-              </div>
-
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  disabled={loading}
-                  className="flex-1 bg-white text-gray-700 py-3 rounded-xl hover:scale-105 transition-all text-sm font-black border-3 border-black shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-                >
-                  ← Voltar
-                </button>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="flex-1 bg-[#FBBF24] text-[#1E3A8A] py-3 rounded-xl hover:scale-105 transition-all text-sm font-black border-3 border-black shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-                  style={{ boxShadow: '4px 4px 0px #1E3A8A' }}
-                >
-                  {loading ? '⏳ Criando...' : 'Criar Conta! 🎉'}
-                </button>
-              </div>
-            </div>
-          )}
-        </form>
-
-        <div className="text-center mt-6">
-          <button
-            onClick={onBackToLogin}
-            className="text-gray-600 hover:text-[#1E3A8A] font-bold transition-colors"
-          >
-            Já tem conta? <span className="text-[#FBBF24]">Entrar →</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+  const uploadAvatar = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file=event.target.files?.[0]; if(!file)return;
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>2*1024*1024){setErrors(prev=>({...prev,avatar:'Escolha uma imagem JPG, PNG ou WebP de até 2 MB.'}));event.target.value='';return;}
+    const reader=new FileReader();reader.onerror=()=>setErrors(prev=>({...prev,avatar:'Não foi possível ler a imagem.'}));reader.onload=()=>{setFormData(prev=>({...prev,avatar:String(reader.result)}));setErrors(prev=>({...prev,avatar:''}));};reader.readAsDataURL(file);
+  };
+  const fieldError=(name:string)=>errors[name]?<p id={'error-'+name} className="r-enroll-error" role="alert">{errors[name]}</p>:null;
+  return <SignupFrame onBack={onBackToLogin} step={step}>
+    <form className="r-enroll-form" onSubmit={handleSubmit} noValidate>
+      {serverError&&<p className="r-alert" role="alert">{serverError}</p>}{successMessage&&<p className="r-success" role="status">{successMessage}</p>}
+      {step===1?<section className="r-enroll-sheet"><header><span>01 / ACESSO</span><h3>Vamos nos conhecer.</h3><p>Os campos com * são obrigatórios.</p></header>
+        <div className="r-enroll-fields">
+          <label htmlFor="signup-real">Nome real <small>Opcional · não aparece no perfil público</small><input id="signup-real" autoComplete="name" value={formData.realName} onChange={e=>setFormData({...formData,realName:e.target.value})} placeholder="Como você se chama?"/></label>
+          <label htmlFor="signup-name">Nome de exibição *<input id="signup-name" autoComplete="nickname" maxLength={100} value={formData.artistName} onChange={e=>setFormData({...formData,artistName:e.target.value})} aria-invalid={!!errors.artistName} aria-describedby={errors.artistName?'error-artistName':undefined} placeholder="Seu nome artístico ou como prefere ser chamado"/>{fieldError('artistName')}</label>
+          <label htmlFor="signup-username">Nome de usuário *<div className="r-enroll-username"><span aria-hidden="true">@</span><input id="signup-username" autoComplete="username" maxLength={100} value={formData.username} onChange={e=>setFormData({...formData,username:e.target.value.replace('@','')})} aria-invalid={!!errors.username} aria-describedby={errors.username?'error-username':undefined} placeholder="seu.nome"/></div>{fieldError('username')}</label>
+          <label htmlFor="signup-email">E-mail *<input id="signup-email" type="email" autoComplete="email" value={formData.email} onChange={e=>setFormData({...formData,email:e.target.value})} aria-invalid={!!errors.email} aria-describedby={errors.email?'error-email':undefined} placeholder="seu@email.com"/>{fieldError('email')}</label>
+          <div className="r-enroll-passwords"><label htmlFor="signup-password">Senha *<div className="r-password"><input id="signup-password" type={showPassword?'text':'password'} autoComplete="new-password" value={formData.password} onChange={e=>setFormData({...formData,password:e.target.value})} placeholder="Pelo menos 6 caracteres" aria-invalid={!!errors.password} aria-describedby={errors.password?'error-password':undefined}/><button type="button" aria-label={showPassword?'Ocultar senha':'Mostrar senha'} onClick={()=>setShowPassword(!showPassword)}>{showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button></div>{fieldError('password')}</label>
+          <label htmlFor="signup-confirm">Confirmar senha *<div className="r-password"><input id="signup-confirm" type={showConfirmPassword?'text':'password'} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Repita sua senha" aria-invalid={!!errors.confirmPassword} aria-describedby={errors.confirmPassword?'error-confirmPassword':undefined}/><button type="button" aria-label={showConfirmPassword?'Ocultar confirmação de senha':'Mostrar confirmação de senha'} onClick={()=>setShowConfirmPassword(!showConfirmPassword)}>{showConfirmPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button></div>{fieldError('confirmPassword')}</label></div>
+        </div><button className="r-button r-enroll-next" type="submit">Continuar para o perfil <ArrowRight size={18}/></button>
+      </section>:<section className="r-enroll-sheet"><header><span>02 / IDENTIDADE</span><h3>Um perfil com a sua cara.</h3><p>Você pode ajustar estas informações depois.</p></header>
+        <div className="r-enroll-profile-preview"><div className="r-portrait-frame"><img src={formData.avatar} alt="Prévia da foto de perfil"/><span>{formData.userType==='artist'?'ARTISTA':'LEITOR'}</span></div><div><h4>{formData.artistName}</h4><p>@{formData.username}</p><label className="r-enroll-upload"><Camera size={16}/> Escolher foto<input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadAvatar}/></label><small>Opcional · JPG, PNG ou WebP · até 2 MB</small>{fieldError('avatar')}</div></div>
+        <fieldset className="r-enroll-role"><legend>Como você quer participar?</legend><div>{(['artist','fan'] as const).map(type=><button type="button" key={type} aria-pressed={formData.userType===type} onClick={()=>setFormData({...formData,userType:type})}>{type==='artist'?<PencilRuler size={26}/>:<BookOpen size={26}/>}<strong>{type==='artist'?'Artista':'Leitor'}</strong><small>{type==='artist'?'Crie projetos, publique obras e encontre colaboradores.':'Descubra histórias, acompanhe artistas e participe da comunidade.'}</small></button>)}</div></fieldset>
+        <div className="r-enroll-fields"><label htmlFor="signup-location">Cidade / região<input id="signup-location" value={formData.location} onChange={e=>setFormData({...formData,location:e.target.value})} placeholder="Salvador, BA"/><small>Use apenas uma localização aproximada.</small></label><label htmlFor="signup-bio">Sua bio <small>Opcional</small><textarea id="signup-bio" maxLength={200} rows={3} value={formData.bio} onChange={e=>setFormData({...formData,bio:e.target.value})} placeholder="O que você cria, lê ou quer encontrar por aqui?"/><small>{formData.bio?.length||0}/200 caracteres</small></label></div>
+        <div className="r-enroll-submit"><button type="button" className="r-button secondary" disabled={loading} onClick={()=>setStep(1)}>Voltar</button><button type="submit" className="r-button" disabled={loading||!!successMessage}>{loading?'Criando sua conta…':successMessage?'Conta criada':'Criar minha conta'}<ArrowRight size={18}/></button></div>
+      </section>}
+    </form><p className="r-enroll-login">Já faz parte da cena? <button className="r-link" onClick={onBackToLogin}>Entrar na minha conta ↗</button></p>
+  </SignupFrame>;
 }

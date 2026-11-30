@@ -1,8 +1,9 @@
+import { SectionHeading } from './SectionHeading';
 import { useState, useEffect } from 'react';
 import { User, Screen, Work, Chapter, Post } from '../App';
 import { BottomNav } from './BottomNav';
 import { ArrowLeft, Upload, Image as ImageIcon, X, BookOpen, FileText, Video, Calendar, Briefcase, MapPin, Loader } from 'lucide-react';
-import symbolLogo from "../assets/simboloaxelab.png"
+import symbolLogo from "../assets/reticula-symbol.png"
 import { toast } from 'sonner';
 import { createEvent, createOpportunity, updateWork, fetchWorks } from '../services/api';
 import { geocodifyAddress, getNeighborhoodCoordinates, SALVADOR_NEIGHBORHOODS } from '../utils/geocoding';
@@ -107,21 +108,13 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
     }
   };
 
-  const handleImagesUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImagesUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    files.forEach(file => {
-      if (file.size > maxUploadSize) {
-        alert('Uma das imagens é muito grande. Máximo 8MB cada.');
-        return;
-      }
-      if (file.type.startsWith('image/') || file.type === 'application/pdf') {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setImagesPreview(prev => [...prev, reader.result as string]);
-        };
-        reader.readAsDataURL(file);
-      }
-    });
+    if (files.some(f => (!f.type.startsWith('image/') && f.type !== 'application/pdf') || f.size > maxUploadSize)) { toast.error('Use imagens ou PDF de até 8 MB por arquivo.'); return; }
+    const pages = await Promise.all(files.map(file => new Promise<string>((resolve, reject) => {
+      const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error('Falha ao ler imagem.')); reader.readAsDataURL(file);
+    }))).catch(() => { toast.error('Não foi possível ler as páginas.'); return []; });
+    setImagesPreview(prev => [...prev, ...pages]);
   };
 
   const handleMediaUpload = (e: React.ChangeEvent<HTMLInputElement>, type: 'image' | 'video') => {
@@ -194,7 +187,7 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
 
     try {
       await updateWork(selectedWork.id, {
-        chapters: [newChapter],
+        chapters: [...(selectedWork.chapters || []), newChapter],
         pages: updatedPages,
         updatedAt: new Date().toISOString()
       });
@@ -261,16 +254,16 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
         if (geocodeResult.success) {
           lat = geocodeResult.latitude;
           lng = geocodeResult.longitude;
-          toast.success('📍 Localização obtida');
+          toast.success(' Localização obtida');
         } else {
           // Tentar bairro como fallback
           const coords = getNeighborhoodCoordinates(eventLocation);
           if (coords) {
             lat = coords[0];
             lng = coords[1];
-            toast.success('📍 Localização (aproximada)');
+            toast.success(' Localização (aproximada)');
           } else {
-            toast.warning('⚠️ Endereço não encontrado. Publicando sem localização.');
+            toast.warning('⚠ Endereço não encontrado. Publicando sem localização.');
           }
         }
       }
@@ -284,7 +277,7 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
         image: eventImage || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87'
       });
 
-      toast.success('Evento publicado com sucesso! 🎉');
+      toast.success('Evento publicado com sucesso! ');
 
       setEventTitle('');
       setEventDate('');
@@ -319,16 +312,16 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
         if (geocodeResult.success) {
           lat = geocodeResult.latitude;
           lng = geocodeResult.longitude;
-          toast.success('📍 Localização obtida');
+          toast.success(' Localização obtida');
         } else {
           // Tentar bairro como fallback
           const coords = getNeighborhoodCoordinates(opportunityLocation);
           if (coords) {
             lat = coords[0];
             lng = coords[1];
-            toast.success('📍 Localização (aproximada)');
+            toast.success(' Localização (aproximada)');
           } else {
-            toast.warning('⚠️ Endereço não encontrado. Publicando sem localização.');
+            toast.warning('⚠ Endereço não encontrado. Publicando sem localização.');
           }
         }
       }
@@ -347,7 +340,7 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
         institution: (opportunityType === 'Edital' || opportunityType === 'Concurso') ? opportunityInstitution : undefined
       });
 
-      toast.success('Oportunidade publicada com sucesso! 💼');
+      toast.success('Oportunidade publicada com sucesso! ');
 
       setOpportunityTitle('');
       setOpportunityCompany('');
@@ -367,155 +360,36 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
 
   // Tela de seleção
   if (mode === 'select') {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-[#FFF8E7] via-[#FBBF24]/10 to-[#DB2777]/10 pb-20">
-        {/* Header */}
-        <div className="bg-white border-b-4 border-[#FBBF24] p-0 h-20 sticky top-0 z-40 shadow-xl">
-          <div className="max-w-lg mx-auto flex items-center gap-3 h-full px-4">
-            <button onClick={onBack} className="text-[#1E3A8A]">
-              <ArrowLeft size={24} />
-            </button>
-            <img src={symbolLogo} alt="AxéLab" className="h-14" />
-            <h1 className="flex-1 text-xl font-black text-[#1E3A8A]">
-              Publicar
-            </h1>
-          </div>
-        </div>
-
-        <div className="max-w-lg mx-auto p-4 space-y-4">
-          <h2 className="text-2xl font-black text-[#1E3A8A] text-center mb-6">
-            O que você quer publicar? 🎨
-          </h2>
-
-          {/* Nova Obra Serializada */}
-          <button
-            onClick={() => setMode('newWork')}
-            className="w-full bg-white border-4 border-black rounded-2xl p-6 hover:scale-105 transition-all shadow-lg text-left"
-            style={{ boxShadow: '6px 6px 0px #FBBF24' }}
-          >
-            <div className="flex items-start gap-4">
-              <div className="w-16 h-16 bg-[#FBBF24] rounded-xl flex items-center justify-center border-3 border-black">
-                <BookOpen size={32} className="text-[#1E3A8A]" />
-              </div>
-              <div className="flex-1">
-                <h3 className="text-xl font-black text-[#1E3A8A] mb-2">
-                  📚 Nova Obra Serializada
-                </h3>
-                <p className="text-sm text-gray-600 font-semibold">
-                  Crie uma nova obra com o primeiro capítulo. Perfeito para mangás, quadrinhos e histórias em capítulos.
-                </p>
-              </div>
-            </div>
-          </button>
-
-          {/* Novo Capítulo */}
-          {userWorks.length > 0 && (
-            <button
-              onClick={() => setMode('newChapter')}
-              className="w-full bg-white border-4 border-black rounded-2xl p-6 hover:scale-105 transition-all shadow-lg text-left"
-              style={{ boxShadow: '6px 6px 0px #DB2777' }}
-            >
-              <div className="flex items-start gap-4">
-                <div className="w-16 h-16 bg-[#DB2777] rounded-xl flex items-center justify-center border-3 border-black">
-                  <FileText size={32} className="text-white" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-xl font-black text-[#1E3A8A] mb-2">
-                    ➕ Adicionar Capítulo
-                  </h3>
-                  <p className="text-sm text-gray-600 font-semibold">
-                    Continue uma das suas obras existentes com um novo capítulo.
-                  </p>
-                </div>
-              </div>
-            </button>
-          )}
-
-          {/* Postagem Comum */}
-          <button
-            onClick={() => setMode('commonPost')}
-            className="w-full bg-white border-4 border-black rounded-2xl p-6 hover:scale-105 transition-all shadow-lg text-left"
-            style={{ boxShadow: '6px 6px 0px #1E3A8A' }}
-          >
-            <div className="flex items-start gap-4">
-              <div className="w-16 h-16 bg-[#1E3A8A] rounded-xl flex items-center justify-center border-3 border-black">
-                <ImageIcon size={32} className="text-white" />
-              </div>
-              <div className="flex-1">
-                <h3 className="text-xl font-black text-[#1E3A8A] mb-2">
-                  ✨ Postagem Comum
-                </h3>
-                <p className="text-sm text-gray-600 font-semibold">
-                  Compartilhe uma ilustração, arte, foto ou vídeo com seus seguidores.
-                </p>
-              </div>
-            </div>
-          </button>
-
-          {/* Evento */}
-          <button
-            onClick={() => setMode('event')}
-            className="w-full bg-white border-4 border-black rounded-2xl p-6 hover:scale-105 transition-all shadow-lg text-left"
-            style={{ boxShadow: '6px 6px 0px #DB2777' }}
-          >
-            <div className="flex items-start gap-4">
-              <div className="w-16 h-16 bg-[#DB2777] rounded-xl flex items-center justify-center border-3 border-black">
-                <Calendar size={32} className="text-white" />
-              </div>
-              <div className="flex-1">
-                <h3 className="text-xl font-black text-[#1E3A8A] mb-2">
-                  🎉 Evento
-                </h3>
-                <p className="text-sm text-gray-600 font-semibold">
-                  Divulgue workshops, encontros, feiras e outros eventos para artistas.
-                </p>
-              </div>
-            </div>
-          </button>
-
-          {/* Oportunidade */}
-          <button
-            onClick={() => setMode('opportunity')}
-            className="w-full bg-white border-4 border-black rounded-2xl p-6 hover:scale-105 transition-all shadow-lg text-left"
-            style={{ boxShadow: '6px 6px 0px #FBBF24' }}
-          >
-            <div className="flex items-start gap-4">
-              <div className="w-16 h-16 bg-[#FBBF24] rounded-xl flex items-center justify-center border-3 border-black">
-                <Briefcase size={32} className="text-[#1E3A8A]" />
-              </div>
-              <div className="flex-1">
-                <h3 className="text-xl font-black text-[#1E3A8A] mb-2">
-                  💼 Oportunidade
-                </h3>
-                <p className="text-sm text-gray-600 font-semibold">
-                  Publique vagas de emprego, editais ou concursos para artistas.
-                </p>
-              </div>
-            </div>
-          </button>
-        </div>
-
-        <BottomNav currentScreen="publish" onNavigate={onNavigate} />
-      </div>
-    );
+    const options = [
+      {mode:'newWork' as const, title:'Nova obra', text:'Dê forma à sua história. Publique uma obra e seu primeiro capítulo.', icon:BookOpen, tag:'NARRATIVAS'},
+      ...(userWorks.length ? [{mode:'newChapter' as const, title:'Novo capítulo', text:'Sua história continua. Adicione páginas a uma obra que já começou.', icon:FileText, tag:'CONTINUIDADE'}] : []),
+      {mode:'commonPost' as const, title:'Processo criativo', text:'Rascunhos, referências, experimentos. Mostre o que acontece entre as páginas.', icon:ImageIcon, tag:'PULSO'},
+      {mode:'event' as const, title:'Evento', text:'Encontros, oficinas e feiras. Coloque a cena criativa em movimento.', icon:Calendar, tag:'RADAR'},
+      {mode:'opportunity' as const, title:'Oportunidade', text:'Divulgue vagas, editais e concursos para quem vive de criar.', icon:Briefcase, tag:'CONEXÕES'},
+    ];
+    return <div className="r-content-page r-publish">
+      <SectionHeading title="Coloque no mundo" subtitle="Da primeira ideia ao próximo capítulo. O que você vai compartilhar?" eyebrow="PUBLICAR / SUA VOZ NA CENA" onBack={onBack}/>
+      <div className="r-publish-options">{options.map((option,index)=><button key={option.mode} onClick={()=>setMode(option.mode)} className="r-publish-option"><div className="r-option-top"><option.icon size={30}/><span>0{index+1} / {option.tag}</span></div><h2>{option.title} <span>↗</span></h2><p>{option.text}</p></button>)}</div>
+      <BottomNav currentScreen="publish" onNavigate={onNavigate}/>
+    </div>;
   }
 
   // Tela de postagem comum
   if (mode === 'commonPost') {
     return (
-      <div className="min-h-screen bg-[#FFF8E7] pb-20">
+      <div className="r-content-page r-publish r-publish-editor min-h-screen bg-[#F4F0E8] pb-20">
         {/* Header */}
-        <div className="bg-white border-b-4 border-[#1E3A8A] p-4 sticky top-0 z-40 shadow-xl">
+        <div className="bg-white border-b-4 border-[#171717] p-4 sticky top-0 z-40 shadow-xl">
           <div className="max-w-lg mx-auto flex items-center gap-3">
-            <button onClick={() => setMode('select')} className="text-[#1E3A8A]">
+            <button onClick={() => setMode('select')} className="text-[#171717]">
               <ArrowLeft size={24} />
             </button>
-            <h1 className="flex-1 text-xl font-black text-[#1E3A8A]">
+            <h1 className="flex-1 text-xl font-black text-[#171717]">
               Nova Postagem
             </h1>
             <button
               onClick={handlePublishPost}
-              className="bg-[#1E3A8A] text-white px-4 py-2 rounded-xl font-bold border-2 border-black"
+              className="bg-[#171717] text-white px-4 py-2 rounded-xl font-bold border-2 border-black"
             >
               Publicar
             </button>
@@ -528,7 +402,7 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
             <textarea
               value={postContent}
               onChange={(e) => setPostContent(e.target.value)}
-              placeholder="O que você está criando hoje? ✨"
+              placeholder="O que você está criando hoje? "
               className="w-full min-h-[150px] resize-none border-none outline-none font-semibold text-gray-800"
             />
           </div>
@@ -576,21 +450,21 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
                 onClick={() => setVisibility('Público')}
                 className={`flex-1 py-2 rounded-xl font-bold border-2 ${
                   visibility === 'Público'
-                    ? 'bg-[#FBBF24] border-black'
+                    ? 'bg-[#B8F23D] border-black'
                     : 'bg-gray-100 border-gray-300'
                 }`}
               >
-                🌍 Público
+                 Público
               </button>
               <button
                 onClick={() => setVisibility('Rascunho')}
                 className={`flex-1 py-2 rounded-xl font-bold border-2 ${
                   visibility === 'Rascunho'
-                    ? 'bg-[#FBBF24] border-black'
+                    ? 'bg-[#B8F23D] border-black'
                     : 'bg-gray-100 border-gray-300'
                 }`}
               >
-                ✏️ Rascunho
+                 Rascunho
               </button>
             </div>
           </div>
@@ -604,19 +478,19 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
   // Tela de nova obra serializada
   if (mode === 'newWork') {
     return (
-      <div className="min-h-screen bg-[#FFF8E7] pb-20">
+      <div className="r-content-page r-publish r-publish-editor min-h-screen bg-[#F4F0E8] pb-20">
         {/* Header */}
-        <div className="bg-white border-b-4 border-[#FBBF24] p-4 sticky top-0 z-40 shadow-xl">
+        <div className="bg-white border-b-4 border-[#B8F23D] p-4 sticky top-0 z-40 shadow-xl">
           <div className="max-w-lg mx-auto flex items-center gap-3">
-            <button onClick={() => setMode('select')} className="text-[#1E3A8A]">
+            <button onClick={() => setMode('select')} className="text-[#171717]">
               <ArrowLeft size={24} />
             </button>
-            <h1 className="flex-1 text-xl font-black text-[#1E3A8A]">
-              📚 Nova Obra Serializada
+            <h1 className="flex-1 text-xl font-black text-[#171717]">
+               Nova Obra Serializada
             </h1>
             <button
               onClick={handlePublishNewWork}
-              className="bg-[#FBBF24] text-[#1E3A8A] px-4 py-2 rounded-xl font-bold border-3 border-black hover:scale-105 transition-all"
+              className="bg-[#B8F23D] text-[#171717] px-4 py-2 rounded-xl font-bold border-3 border-black hover:scale-105 transition-all"
             >
               Publicar
             </button>
@@ -625,9 +499,9 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
 
         <div className="max-w-lg mx-auto p-4 space-y-4">
           {/* Capa da Obra */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #FBBF24' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #B8F23D' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              🎨 Capa da Obra *
+               Capa da Obra *
             </label>
             <div className="relative">
               {coverPreview ? (
@@ -641,8 +515,8 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
                   </button>
                 </div>
               ) : (
-                <label className="flex flex-col items-center justify-center h-48 sm:h-64 border-3 border-dashed border-[#FBBF24] rounded-xl cursor-pointer hover:bg-[#FBBF24]/10 transition-all">
-                  <Upload size={48} className="text-[#FBBF24] mb-2" />
+                <label className="flex flex-col items-center justify-center h-48 sm:h-64 border-3 border-dashed border-[#B8F23D] rounded-xl cursor-pointer hover:bg-[#B8F23D]/10 transition-all">
+                  <Upload size={48} className="text-[#B8F23D] mb-2" />
                   <span className="text-sm font-bold text-gray-600">Clique para fazer upload da capa</span>
                   <input type="file" accept="image/*" onChange={handleCoverUpload} className="hidden" />
                 </label>
@@ -651,36 +525,36 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
           </div>
 
           {/* Título */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #DB2777' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #E9553F' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              📖 Título da Obra *
+               Título da Obra *
             </label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ex: Orixás do Pelourinho"
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#FBBF24] transition-all"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#B8F23D] transition-all"
             />
           </div>
 
           {/* Descrição */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #1E3A8A' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #171717' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              ✍️ Sinopse
+              ✍ Sinopse
             </label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Conte um pouco sobre sua história..."
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#FBBF24] transition-all min-h-[100px] resize-none"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#B8F23D] transition-all min-h-[100px] resize-none"
             />
           </div>
 
           {/* Categoria */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #FBBF24' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #B8F23D' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              🎭 Categoria *
+               Categoria *
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {categories.map((cat) => (
@@ -689,7 +563,7 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
                   onClick={() => setCategory(cat)}
                   className={`py-3 rounded-xl font-bold border-3 transition-all ${
                     category === cat
-                      ? 'bg-[#FBBF24] border-black text-[#1E3A8A] scale-105'
+                      ? 'bg-[#B8F23D] border-black text-[#171717] scale-105'
                       : 'bg-gray-100 border-gray-300 text-gray-600'
                   }`}
                 >
@@ -700,9 +574,9 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
           </div>
 
           {/* Tags/Gêneros */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #DB2777' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #E9553F' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              🏷️ Gêneros
+               Gêneros
             </label>
             <div className="flex flex-wrap gap-2">
               {genres.map((genre) => (
@@ -717,7 +591,7 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
                   }}
                   className={`px-4 py-2 rounded-full text-sm font-bold border-2 transition-all ${
                     tags.includes(genre)
-                      ? 'bg-[#DB2777] text-white border-black'
+                      ? 'bg-[#E9553F] text-white border-black'
                       : 'bg-gray-100 text-gray-600 border-gray-300'
                   }`}
                 >
@@ -728,16 +602,16 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
           </div>
 
           {/* Título do Capítulo 1 */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #FBBF24' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #B8F23D' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              📖 Título do Capítulo 1
+               Título do Capítulo 1
             </label>
             <input
               type="text"
               value={chapterTitle}
               onChange={(e) => setChapterTitle(e.target.value)}
               placeholder="Ex: Capítulo 1: O Início"
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#FBBF24] transition-all"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#B8F23D] transition-all"
             />
             <p className="text-xs text-gray-500 mt-2 font-semibold">
               Deixe em branco para usar "Capítulo 1" como padrão
@@ -745,9 +619,9 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
           </div>
 
           {/* Páginas do Capítulo 1 */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #1E3A8A' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #171717' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              📄 Páginas do Capítulo 1 *
+               Páginas do Capítulo 1 *
             </label>
             <p className="text-xs text-gray-600 mb-3 font-semibold">
               Faça upload de todas as páginas do primeiro capítulo (imagens ou PDF)
@@ -772,45 +646,45 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
               </div>
             )}
 
-            <label className="flex items-center justify-center gap-2 border-3 border-dashed border-[#1E3A8A] rounded-xl py-4 cursor-pointer hover:bg-[#1E3A8A]/10 transition-all">
-              <Upload size={20} className="text-[#1E3A8A]" />
-              <span className="font-bold text-[#1E3A8A]">
+            <label className="flex items-center justify-center gap-2 border-3 border-dashed border-[#171717] rounded-xl py-4 cursor-pointer hover:bg-[#171717]/10 transition-all">
+              <Upload size={20} className="text-[#171717]" />
+              <span className="font-bold text-[#171717]">
                 {imagesPreview.length > 0 ? 'Adicionar mais páginas' : 'Upload das páginas'}
               </span>
               <input type="file" accept="image/*,.pdf" multiple onChange={handleImagesUpload} className="hidden" />
             </label>
             {imagesPreview.length > 0 && (
-              <p className="text-sm text-center mt-2 font-bold text-[#1E3A8A]">
+              <p className="text-sm text-center mt-2 font-bold text-[#171717]">
                 {imagesPreview.length} página{imagesPreview.length !== 1 ? 's' : ''} adicionada{imagesPreview.length !== 1 ? 's' : ''}
               </p>
             )}
           </div>
 
           {/* Visibilidade */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #FBBF24' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #B8F23D' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              👁️ Visibilidade
+               Visibilidade
             </label>
             <div className="flex gap-3">
               <button
                 onClick={() => setVisibility('Público')}
                 className={`flex-1 py-3 rounded-xl font-bold border-3 transition-all ${
                   visibility === 'Público'
-                    ? 'bg-[#FBBF24] border-black text-[#1E3A8A]'
+                    ? 'bg-[#B8F23D] border-black text-[#171717]'
                     : 'bg-gray-100 border-gray-300 text-gray-600'
                 }`}
               >
-                🌍 Público
+                 Público
               </button>
               <button
                 onClick={() => setVisibility('Rascunho')}
                 className={`flex-1 py-3 rounded-xl font-bold border-3 transition-all ${
                   visibility === 'Rascunho'
-                    ? 'bg-[#FBBF24] border-black text-[#1E3A8A]'
+                    ? 'bg-[#B8F23D] border-black text-[#171717]'
                     : 'bg-gray-100 border-gray-300 text-gray-600'
                 }`}
               >
-                ✏️ Rascunho
+                 Rascunho
               </button>
             </div>
           </div>
@@ -824,20 +698,20 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
   // Tela de novo capítulo
   if (mode === 'newChapter') {
     return (
-      <div className="min-h-screen bg-[#FFF8E7] pb-20">
+      <div className="r-content-page r-publish r-publish-editor min-h-screen bg-[#F4F0E8] pb-20">
         {/* Header */}
-        <div className="bg-white border-b-4 border-[#DB2777] p-4 sticky top-0 z-40 shadow-xl">
+        <div className="bg-white border-b-4 border-[#E9553F] p-4 sticky top-0 z-40 shadow-xl">
           <div className="max-w-lg mx-auto flex items-center gap-3">
-            <button onClick={() => setMode('select')} className="text-[#1E3A8A]">
+            <button onClick={() => setMode('select')} className="text-[#171717]">
               <ArrowLeft size={24} />
             </button>
-            <h1 className="flex-1 text-xl font-black text-[#1E3A8A]">
-              ➕ Novo Capítulo
+            <h1 className="flex-1 text-xl font-black text-[#171717]">
+               Novo Capítulo
             </h1>
             {selectedWork && (
               <button
                 onClick={handlePublishChapter}
-                className="bg-[#DB2777] text-white px-4 py-2 rounded-xl font-bold border-3 border-black hover:scale-105 transition-all"
+                className="bg-[#E9553F] text-white px-4 py-2 rounded-xl font-bold border-3 border-black hover:scale-105 transition-all"
               >
                 Publicar
               </button>
@@ -848,8 +722,8 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
         <div className="max-w-lg mx-auto p-4 space-y-4">
           {!selectedWork ? (
             <>
-              <h2 className="text-2xl font-black text-[#1E3A8A] text-center mb-4">
-                Selecione a obra 📚
+              <h2 className="text-2xl font-black text-[#171717] text-center mb-4">
+                Selecione a obra 
               </h2>
               
               {userWorks.map((work) => (
@@ -860,7 +734,7 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
                     setChapterNumber((work.chapters?.length || 0) + 1);
                   }}
                   className="w-full bg-white rounded-2xl p-4 border-4 border-black hover:scale-105 transition-all text-left shadow-lg"
-                  style={{ boxShadow: '6px 6px 0px #FBBF24' }}
+                  style={{ boxShadow: '6px 6px 0px #B8F23D' }}
                 >
                   <div className="flex gap-4">
                     <img
@@ -869,16 +743,16 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
                       className="w-20 h-28 object-cover rounded-lg border-2 border-black"
                     />
                     <div className="flex-1">
-                      <h3 className="text-lg font-black text-[#1E3A8A] mb-1">
+                      <h3 className="text-lg font-black text-[#171717] mb-1">
                         {work.title}
                       </h3>
                       <p className="text-sm text-gray-600 font-semibold mb-2">
                         {work.category}
                       </p>
                       <div className="flex items-center gap-2 text-xs text-gray-500 font-bold">
-                        <span>📖 {work.chapters?.length || 0} capítulos</span>
+                        <span> {work.chapters?.length || 0} capítulos</span>
                         <span>•</span>
-                        <span>📄 {work.pages} páginas</span>
+                        <span> {work.pages} páginas</span>
                       </div>
                     </div>
                   </div>
@@ -888,7 +762,7 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
           ) : (
             <>
               {/* Obra Selecionada */}
-              <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #FBBF24' }}>
+              <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #B8F23D' }}>
                 <div className="flex items-center gap-3 mb-3">
                   <img
                     src={selectedWork.cover}
@@ -896,7 +770,7 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
                     className="w-16 h-20 object-cover rounded-lg border-2 border-black"
                   />
                   <div className="flex-1">
-                    <h3 className="font-black text-[#1E3A8A]">
+                    <h3 className="font-black text-[#171717]">
                       {selectedWork.title}
                     </h3>
                     <p className="text-sm text-gray-600 font-semibold">
@@ -913,37 +787,37 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
               </div>
 
               {/* Número do Capítulo */}
-              <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #DB2777' }}>
+              <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #E9553F' }}>
                 <label className="block text-sm font-bold text-gray-800 mb-2">
-                  🔢 Número do Capítulo
+                   Número do Capítulo
                 </label>
                 <input
                   type="number"
                   value={chapterNumber}
                   onChange={(e) => setChapterNumber(parseInt(e.target.value) || 1)}
                   min="1"
-                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#DB2777] transition-all"
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#E9553F] transition-all"
                 />
               </div>
 
               {/* Título do Capítulo */}
-              <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #1E3A8A' }}>
+              <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #171717' }}>
                 <label className="block text-sm font-bold text-gray-800 mb-2">
-                  📖 Título do Capítulo *
+                   Título do Capítulo *
                 </label>
                 <input
                   type="text"
                   value={chapterTitle}
                   onChange={(e) => setChapterTitle(e.target.value)}
                   placeholder={`Ex: Capítulo ${chapterNumber}: O Início`}
-                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#1E3A8A] transition-all"
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#171717] transition-all"
                 />
               </div>
 
               {/* Páginas */}
-              <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #FBBF24' }}>
+              <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #B8F23D' }}>
                 <label className="block text-sm font-bold text-gray-800 mb-2">
-                  📄 Páginas do Capítulo *
+                   Páginas do Capítulo *
                 </label>
                 
                 {imagesPreview.length > 0 && (
@@ -965,15 +839,15 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
                   </div>
                 )}
 
-                <label className="flex items-center justify-center gap-2 border-3 border-dashed border-[#1E3A8A] rounded-xl py-4 cursor-pointer hover:bg-[#1E3A8A]/10 transition-all">
-                  <Upload size={20} className="text-[#1E3A8A]" />
-                  <span className="font-bold text-[#1E3A8A]">
+                <label className="flex items-center justify-center gap-2 border-3 border-dashed border-[#171717] rounded-xl py-4 cursor-pointer hover:bg-[#171717]/10 transition-all">
+                  <Upload size={20} className="text-[#171717]" />
+                  <span className="font-bold text-[#171717]">
                     {imagesPreview.length > 0 ? 'Adicionar mais páginas' : 'Upload das páginas'}
                   </span>
-                  <input type="file" accept="image/*,.pdf" multiple onChange={handleImagesUpload} className="hidden" />
+                  <input type="file" accept="image/*" multiple onChange={handleImagesUpload} className="hidden" />
                 </label>
                 {imagesPreview.length > 0 && (
-                  <p className="text-sm text-center mt-2 font-bold text-[#1E3A8A]">
+                  <p className="text-sm text-center mt-2 font-bold text-[#171717]">
                     {imagesPreview.length} página{imagesPreview.length !== 1 ? 's' : ''} adicionada{imagesPreview.length !== 1 ? 's' : ''}
                   </p>
                 )}
@@ -990,19 +864,19 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
   // Tela de Evento
   if (mode === 'event') {
     return (
-      <div className="min-h-screen bg-[#FFF8E7] pb-20">
+      <div className="r-content-page r-publish r-publish-editor min-h-screen bg-[#F4F0E8] pb-20">
         {/* Header */}
-        <div className="bg-white border-b-4 border-[#DB2777] p-4 sticky top-0 z-40 shadow-xl">
+        <div className="bg-white border-b-4 border-[#E9553F] p-4 sticky top-0 z-40 shadow-xl">
           <div className="max-w-lg mx-auto flex items-center gap-3">
-            <button onClick={() => setMode('select')} className="text-[#1E3A8A]">
+            <button onClick={() => setMode('select')} className="text-[#171717]">
               <ArrowLeft size={24} />
             </button>
-            <h1 className="flex-1 text-xl font-black text-[#1E3A8A]">
-              🎉 Novo Evento
+            <h1 className="flex-1 text-xl font-black text-[#171717]">
+               Novo Evento
             </h1>
             <button
               onClick={handlePublishEvent}
-              className="bg-[#DB2777] text-white px-4 py-2 rounded-xl font-bold border-3 border-black hover:scale-105 transition-all"
+              className="bg-[#E9553F] text-white px-4 py-2 rounded-xl font-bold border-3 border-black hover:scale-105 transition-all"
             >
               Publicar
             </button>
@@ -1011,9 +885,9 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
 
         <div className="max-w-lg mx-auto p-4 space-y-4">
           {/* Imagem do Evento */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #DB2777' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #E9553F' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              🖼️ Imagem do Evento
+               Imagem do Evento
             </label>
             <div className="relative">
               {eventImage ? (
@@ -1027,8 +901,8 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
                   </button>
                 </div>
               ) : (
-                <label className="flex flex-col items-center justify-center h-48 border-3 border-dashed border-[#DB2777] rounded-xl cursor-pointer hover:bg-[#DB2777]/10 transition-all">
-                  <Upload size={48} className="text-[#DB2777] mb-2" />
+                <label className="flex flex-col items-center justify-center h-48 border-3 border-dashed border-[#E9553F] rounded-xl cursor-pointer hover:bg-[#E9553F]/10 transition-all">
+                  <Upload size={48} className="text-[#E9553F] mb-2" />
                   <span className="text-sm font-bold text-gray-600">Upload da imagem</span>
                   <input type="file" accept="image/*" onChange={handleEventImageUpload} className="hidden" />
                 </label>
@@ -1037,47 +911,47 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
           </div>
 
           {/* Título */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #FBBF24' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #B8F23D' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              📝 Título do Evento *
+               Título do Evento *
             </label>
             <input
               type="text"
               value={eventTitle}
               onChange={(e) => setEventTitle(e.target.value)}
               placeholder="Ex: Workshop de Mangá"
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#FBBF24] transition-all"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#B8F23D] transition-all"
             />
           </div>
 
           {/* Data */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #1E3A8A' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #171717' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              📅 Data do Evento *
+               Data do Evento *
             </label>
             <input
               type="date"
               value={eventDate}
               onChange={(e) => setEventDate(e.target.value)}
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#1E3A8A] transition-all"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#171717] transition-all"
             />
           </div>
 
           {/* Local */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #DB2777' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #E9553F' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              📍 Local do Evento *
+               Local do Evento *
             </label>
             <input
               type="text"
               value={eventLocation}
               onChange={(e) => setEventLocation(e.target.value)}
               placeholder="Ex: Centro Cultural da Barroquinha"
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#DB2777] transition-all"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#E9553F] transition-all"
             />
             {/* Sugestões de bairros */}
             {eventLocation && Object.keys(SALVADOR_NEIGHBORHOODS).some(b => b.toLowerCase().includes(eventLocation.toLowerCase())) && (
-              <div className="mt-2 p-2 bg-[#FFF8E7] border-2 border-[#DB2777] rounded-lg">
+              <div className="mt-2 p-2 bg-[#F4F0E8] border-2 border-[#E9553F] rounded-lg">
                 <p className="text-xs font-semibold text-gray-600 mb-2">Sugestões:</p>
                 <div className="flex flex-wrap gap-1">
                   {Object.keys(SALVADOR_NEIGHBORHOODS)
@@ -1087,7 +961,7 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
                       <button
                         key={neighborhood}
                         onClick={() => setEventLocation(neighborhood)}
-                        className="text-xs px-2 py-1 bg-[#DB2777] text-white rounded-full border-1 border-black hover:scale-105 transition-all"
+                        className="text-xs px-2 py-1 bg-[#E9553F] text-white rounded-full border-1 border-black hover:scale-105 transition-all"
                       >
                         {neighborhood}
                       </button>
@@ -1111,19 +985,19 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
   // Tela de Oportunidade
   if (mode === 'opportunity') {
     return (
-      <div className="min-h-screen bg-[#FFF8E7] pb-20">
+      <div className="r-content-page r-publish r-publish-editor min-h-screen bg-[#F4F0E8] pb-20">
         {/* Header */}
-        <div className="bg-white border-b-4 border-[#FBBF24] p-4 sticky top-0 z-40 shadow-xl">
+        <div className="bg-white border-b-4 border-[#B8F23D] p-4 sticky top-0 z-40 shadow-xl">
           <div className="max-w-lg mx-auto flex items-center gap-3">
-            <button onClick={() => setMode('select')} className="text-[#1E3A8A]">
+            <button onClick={() => setMode('select')} className="text-[#171717]">
               <ArrowLeft size={24} />
             </button>
-            <h1 className="flex-1 text-xl font-black text-[#1E3A8A]">
-              💼 Nova Oportunidade
+            <h1 className="flex-1 text-xl font-black text-[#171717]">
+               Nova Oportunidade
             </h1>
             <button
               onClick={handlePublishOpportunity}
-              className="bg-[#FBBF24] text-[#1E3A8A] px-4 py-2 rounded-xl font-bold border-3 border-black hover:scale-105 transition-all"
+              className="bg-[#B8F23D] text-[#171717] px-4 py-2 rounded-xl font-bold border-3 border-black hover:scale-105 transition-all"
             >
               Publicar
             </button>
@@ -1132,9 +1006,9 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
 
         <div className="max-w-lg mx-auto p-4 space-y-4">
           {/* Tipo de Oportunidade */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #FBBF24' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #B8F23D' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              🎯 Tipo de Oportunidade *
+               Tipo de Oportunidade *
             </label>
             <div className="grid grid-cols-3 gap-2">
               {(['Vaga', 'Edital', 'Concurso'] as OpportunityType[]).map((type) => (
@@ -1143,7 +1017,7 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
                   onClick={() => setOpportunityType(type)}
                   className={`py-3 rounded-xl font-bold border-3 transition-all ${
                     opportunityType === type
-                      ? 'bg-[#FBBF24] border-black text-[#1E3A8A] scale-105'
+                      ? 'bg-[#B8F23D] border-black text-[#171717] scale-105'
                       : 'bg-gray-100 border-gray-300 text-gray-600'
                   }`}
                 >
@@ -1154,63 +1028,63 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
           </div>
 
           {/* Título */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #DB2777' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #E9553F' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              📝 Título *
+               Título *
             </label>
             <input
               type="text"
               value={opportunityTitle}
               onChange={(e) => setOpportunityTitle(e.target.value)}
               placeholder="Ex: Ilustrador para Projeto Cultural"
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#DB2777] transition-all"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#E9553F] transition-all"
             />
           </div>
 
           {/* Empresa/Organização */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #1E3A8A' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #171717' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              🏢 Empresa/Organização *
+               Empresa/Organização *
             </label>
             <input
               type="text"
               value={opportunityCompany}
               onChange={(e) => setOpportunityCompany(e.target.value)}
               placeholder="Ex: Fundação Cultural BA"
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#1E3A8A] transition-all"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#171717] transition-all"
             />
           </div>
 
           {/* Descrição */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #FBBF24' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #B8F23D' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              ✍️ Descrição
+              ✍ Descrição
             </label>
             <textarea
               value={opportunityDescription}
               onChange={(e) => setOpportunityDescription(e.target.value)}
               placeholder="Descreva a oportunidade..."
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#FBBF24] transition-all min-h-[100px] resize-none"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#B8F23D] transition-all min-h-[100px] resize-none"
             />
           </div>
 
           {/* Campos condicionais para Vaga */}
           {opportunityType === 'Vaga' && (
             <>
-              <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #DB2777' }}>
+              <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #E9553F' }}>
                 <label className="block text-sm font-bold text-gray-800 mb-2">
-                  💰 Salário
+                   Salário
                 </label>
                 <input
                   type="text"
                   value={opportunitySalary}
                   onChange={(e) => setOpportunitySalary(e.target.value)}
                   placeholder="Ex: R$ 3.500,00"
-                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#DB2777] transition-all"
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#E9553F] transition-all"
                 />
               </div>
 
-              <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #1E3A8A' }}>
+              <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #171717' }}>
                 <label className="block text-sm font-bold text-gray-800 mb-2">
                   ⏰ Carga Horária
                 </label>
@@ -1219,7 +1093,7 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
                   value={opportunityHours}
                   onChange={(e) => setOpportunityHours(e.target.value)}
                   placeholder="Ex: 40h semanais"
-                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#1E3A8A] transition-all"
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#171717] transition-all"
                 />
               </div>
             </>
@@ -1227,35 +1101,35 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
 
           {/* Campos condicionais para Edital/Concurso */}
           {(opportunityType === 'Edital' || opportunityType === 'Concurso') && (
-            <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #DB2777' }}>
+            <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #E9553F' }}>
               <label className="block text-sm font-bold text-gray-800 mb-2">
-                🏛️ Instituição
+                 Instituição
               </label>
               <input
                 type="text"
                 value={opportunityInstitution}
                 onChange={(e) => setOpportunityInstitution(e.target.value)}
                 placeholder="Ex: Secretaria de Cultura de Salvador"
-                className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#DB2777] transition-all"
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#E9553F] transition-all"
               />
             </div>
           )}
 
           {/* Localização */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #DB2777' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #E9553F' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              📍 Localização da Oportunidade *
+               Localização da Oportunidade *
             </label>
             <input
               type="text"
               value={opportunityLocation}
               onChange={(e) => setOpportunityLocation(e.target.value)}
               placeholder="Ex: Centro, Salvador ou Presencial/Online"
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#DB2777] transition-all"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#E9553F] transition-all"
             />
             {/* Sugestões de bairros */}
             {opportunityLocation && Object.keys(SALVADOR_NEIGHBORHOODS).some(b => b.toLowerCase().includes(opportunityLocation.toLowerCase())) && (
-              <div className="mt-2 p-2 bg-[#FFF8E7] border-2 border-[#DB2777] rounded-lg">
+              <div className="mt-2 p-2 bg-[#F4F0E8] border-2 border-[#E9553F] rounded-lg">
                 <p className="text-xs font-semibold text-gray-600 mb-2">Sugestões:</p>
                 <div className="flex flex-wrap gap-1">
                   {Object.keys(SALVADOR_NEIGHBORHOODS)
@@ -1265,7 +1139,7 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
                       <button
                         key={neighborhood}
                         onClick={() => setOpportunityLocation(neighborhood)}
-                        className="text-xs px-2 py-1 bg-[#DB2777] text-white rounded-full border-1 border-black hover:scale-105 transition-all"
+                        className="text-xs px-2 py-1 bg-[#E9553F] text-white rounded-full border-1 border-black hover:scale-105 transition-all"
                       >
                         {neighborhood}
                       </button>
@@ -1281,15 +1155,15 @@ export function PublishNew({ user, onNavigate, onBack, onPublish }: PublishProps
           </div>
 
           {/* Prazo */}
-          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #FBBF24' }}>
+          <div className="bg-white rounded-2xl p-4 border-4 border-black shadow-lg" style={{ boxShadow: '6px 6px 0px #B8F23D' }}>
             <label className="block text-sm font-bold text-gray-800 mb-2">
-              📅 Prazo *
+               Prazo *
             </label>
             <input
               type="date"
               value={opportunityDeadline}
               onChange={(e) => setOpportunityDeadline(e.target.value)}
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#FBBF24] transition-all"
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl font-semibold outline-none focus:border-[#B8F23D] transition-all"
             />
           </div>
         </div>

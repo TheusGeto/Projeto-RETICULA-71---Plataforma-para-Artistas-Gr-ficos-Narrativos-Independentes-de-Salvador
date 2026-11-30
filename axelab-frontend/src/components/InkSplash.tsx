@@ -5,9 +5,9 @@ interface InkSplashProps {
 
 export function InkSplash({ position, color }: InkSplashProps) {
   const colorMap = {
-    blue: '#1E3A8A',
-    yellow: '#FBBF24',
-    pink: '#DB2777'
+    blue: '#171717',
+    yellow: '#B8F23D',
+    pink: '#E9553F'
   };
 
   const positionClasses = {

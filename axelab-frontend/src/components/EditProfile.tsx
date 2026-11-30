@@ -1,3 +1,4 @@
+import { SectionHeading } from './SectionHeading';
 import { useState, useRef } from 'react';
 import { User } from '../App';
 import { ArrowLeft, Camera, X, Check, Instagram, Linkedin, Youtube, Globe } from 'lucide-react';
@@ -225,50 +226,17 @@ export function EditProfile({ user, onSave, onBack }: EditProfileProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF8E7] pb-20">
-      {/* Header com tema criativo */}
-      <div className="bg-gradient-to-r from-[#DB2777] to-[#FBBF24] border-b-4 border-black p-2 sticky top-0 z-40 shadow-xl relative overflow-hidden">
-        {/* Padrão de pincel */}
-        <div className="absolute inset-0 opacity-10">
-          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <pattern id="brush" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
-              <circle cx="15" cy="15" r="8" fill="white"/>
-              <path d="M30,10 Q35,15 30,20" stroke="white" strokeWidth="3" fill="none"/>
-              <rect x="40" y="40" width="10" height="10" fill="white" transform="rotate(45 45 45)"/>
-            </pattern>
-            <rect width="100%" height="100%" fill="url(#brush)"/>
-          </svg>
-        </div>
-        
-        <div className="max-w-lg mx-auto flex items-center gap-3 relative z-10">
-          <button 
-            onClick={onBack} 
-            className="text-white hover:scale-110 transition-transform p-2 rounded-full bg-black/20 backdrop-blur-sm border-2 border-white"
-          >
-            <ArrowLeft size={24} />
-          </button>
-          <div className="flex-1">
-            <h1 className="text-lg text-white font-black drop-shadow-lg">🎨 Editar Perfil</h1>
-          </div>
-          <button
-            onClick={handleSave}
-            className="bg-white text-[#1E3A8A] px-4 py-2 rounded-xl font-black border-3 border-black hover:scale-105 transition-transform shadow-lg"
-          >
-            <Check size={18} className="inline mr-1" />
-            Salvar
-          </button>
-        </div>
-      </div>
-
+    <div className="r-content-page r-edit-profile min-h-screen bg-[#F4F0E8] pb-20">
+      <SectionHeading title="Editar perfil" subtitle="Sua presença na rede, do seu jeito." eyebrow="IDENTIDADE / COMUNIDADE 71" onBack={onBack} actions={<button className="r-button" onClick={handleSave}><Check size={18}/> Salvar alterações</button>}/>
       {/* Modal de Crop */}
       {showCropModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[110] flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full border-4 border-black" style={{
-            boxShadow: '8px 8px 0px #FBBF24'
+            boxShadow: '8px 8px 0px #B8F23D'
           }}>
             <div className="p-6">
-              <h3 className="text-xl font-black text-[#1E3A8A] mb-4">
-                ✂️ Ajustar {cropType === 'avatar' ? 'Foto' : 'Banner'}
+              <h3 className="text-xl font-black text-[#171717] mb-4">
+                Prévia de {cropType === 'avatar' ? 'Foto' : 'Banner'}
               </h3>
               
               <div className="relative bg-gray-100 rounded-xl overflow-hidden mb-4 border-3 border-black">
@@ -282,7 +250,7 @@ export function EditProfile({ user, onSave, onBack }: EditProfileProps) {
               </div>
 
               <p className="text-sm text-gray-600 mb-4 font-semibold">
-                💡 Dica: Em produção, você poderia arrastar e ajustar a imagem aqui!
+                 A imagem será recortada ao centro para se ajustar ao espaço do perfil.
               </p>
 
               <div className="flex gap-3">
@@ -297,8 +265,8 @@ export function EditProfile({ user, onSave, onBack }: EditProfileProps) {
                 </button>
                 <button
                   onClick={handleCropConfirm}
-                  className="flex-1 bg-[#FBBF24] text-[#1E3A8A] py-3 rounded-xl font-black border-3 border-black hover:scale-105 transition-transform"
-                  style={{ boxShadow: '3px 3px 0px #1E3A8A' }}
+                  className="flex-1 bg-[#B8F23D] text-[#171717] py-3 rounded-xl font-black border-3 border-black hover:scale-105 transition-transform"
+                  style={{ boxShadow: '3px 3px 0px #171717' }}
                 >
                   Confirmar ✓
                 </button>
@@ -311,16 +279,16 @@ export function EditProfile({ user, onSave, onBack }: EditProfileProps) {
       <div className="max-w-lg mx-auto p-4 space-y-4">
         {/* Banner e Avatar */}
         <div className="bg-white rounded-2xl overflow-hidden shadow-xl border-4 border-black" style={{
-          boxShadow: '6px 6px 0px #DB2777'
+          boxShadow: '6px 6px 0px #E9553F'
         }}>
           {/* Banner */}
-          <div className="relative h-32 bg-gradient-to-br from-[#1E3A8A] to-[#DB2777]">
+          <div className="relative h-32 bg-gradient-to-br from-[#171717] to-[#E9553F]">
             {bannerPreview && (
               <img src={bannerPreview} alt="Banner" className="w-full h-full object-cover" />
             )}
             <button
-              onClick={() => bannerInputRef.current?.click()}
-              className="absolute bottom-2 right-2 bg-white text-[#1E3A8A] p-2 rounded-full border-3 border-black hover:scale-110 transition-transform shadow-lg"
+              aria-label="Alterar capa do perfil" onClick={() => bannerInputRef.current?.click()}
+              className="absolute bottom-2 right-2 bg-white text-[#171717] p-2 rounded-full border-3 border-black hover:scale-110 transition-transform shadow-lg"
             >
               <Camera size={18} />
             </button>
@@ -340,8 +308,8 @@ export function EditProfile({ user, onSave, onBack }: EditProfileProps) {
                 <img src={avatarPreview} alt="Avatar" className="w-full h-full object-cover" />
               </div>
               <button
-                onClick={() => avatarInputRef.current?.click()}
-                className="absolute bottom-0 right-0 bg-[#FBBF24] text-[#1E3A8A] p-3 rounded-full border-3 border-black hover:scale-110 transition-transform shadow-lg"
+                aria-label="Alterar foto do perfil" onClick={() => avatarInputRef.current?.click()}
+                className="absolute bottom-0 right-0 bg-[#B8F23D] text-[#171717] p-3 rounded-full border-3 border-black hover:scale-110 transition-transform shadow-lg"
               >
                 <Camera size={20} />
               </button>
@@ -358,10 +326,10 @@ export function EditProfile({ user, onSave, onBack }: EditProfileProps) {
 
         {/* Informações Básicas */}
         <div className="bg-white rounded-2xl p-5 shadow-md border-4 border-black" style={{
-          boxShadow: '4px 4px 0px #FBBF24'
+          boxShadow: '4px 4px 0px #B8F23D'
         }}>
-          <h3 className="text-[#1E3A8A] font-black text-lg mb-4 flex items-center gap-2">
-            📝 Informações Básicas
+          <h3 className="text-[#171717] font-black text-lg mb-4 flex items-center gap-2">
+             Informações Básicas
           </h3>
 
           {/* Nome Artístico */}
@@ -373,7 +341,7 @@ export function EditProfile({ user, onSave, onBack }: EditProfileProps) {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#FBBF24] focus:outline-none focus:ring-4 focus:ring-[#FBBF24]/20 font-semibold"
+              className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#B8F23D] focus:outline-none focus:ring-4 focus:ring-[#B8F23D]/20 font-semibold"
             />
           </div>
 
@@ -387,7 +355,7 @@ export function EditProfile({ user, onSave, onBack }: EditProfileProps) {
               value={realName}
               onChange={(e) => setRealName(e.target.value)}
               placeholder="Deixe em branco para permanecer anônimo"
-              className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#FBBF24] focus:outline-none focus:ring-4 focus:ring-[#FBBF24]/20 font-semibold"
+              className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#B8F23D] focus:outline-none focus:ring-4 focus:ring-[#B8F23D]/20 font-semibold"
             />
           </div>
 
@@ -396,7 +364,7 @@ export function EditProfile({ user, onSave, onBack }: EditProfileProps) {
             <label className="block text-gray-700 font-bold text-sm mb-2">
               Nome de Usuário <span className="text-red-500">*</span>
             </label>
-            <div className="flex items-center border-3 border-black rounded-xl focus-within:border-[#FBBF24] focus-within:ring-4 focus-within:ring-[#FBBF24]/20">
+            <div className="flex items-center border-3 border-black rounded-xl focus-within:border-[#B8F23D] focus-within:ring-4 focus-within:ring-[#B8F23D]/20">
               <span className="px-3 text-gray-700 font-bold">@</span>
               <input
                 type="text"
@@ -415,7 +383,7 @@ export function EditProfile({ user, onSave, onBack }: EditProfileProps) {
             <select
               value={gender}
               onChange={(e) => setGender(e.target.value)}
-              className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#FBBF24] focus:outline-none focus:ring-4 focus:ring-[#FBBF24]/20 font-semibold"
+              className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#B8F23D] focus:outline-none focus:ring-4 focus:ring-[#B8F23D]/20 font-semibold"
             >
               <option value="">Prefiro não informar</option>
               <option value="masculino">Masculino</option>
@@ -433,7 +401,7 @@ export function EditProfile({ user, onSave, onBack }: EditProfileProps) {
             <select
               value={state}
               onChange={(e) => setState(e.target.value)}
-              className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#FBBF24] focus:outline-none focus:ring-4 focus:ring-[#FBBF24]/20 font-semibold"
+              className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#B8F23D] focus:outline-none focus:ring-4 focus:ring-[#B8F23D]/20 font-semibold"
             >
               {STATES.map(st => (
                 <option key={st} value={st}>{st}</option>
@@ -444,17 +412,17 @@ export function EditProfile({ user, onSave, onBack }: EditProfileProps) {
 
         {/* Bio */}
         <div className="bg-white rounded-2xl p-5 shadow-md border-4 border-black" style={{
-          boxShadow: '4px 4px 0px #1E3A8A'
+          boxShadow: '4px 4px 0px #171717'
         }}>
-          <h3 className="text-[#1E3A8A] font-black text-lg mb-4 flex items-center gap-2">
-            💬 Bio
+          <h3 className="text-[#171717] font-black text-lg mb-4 flex items-center gap-2">
+             Bio
           </h3>
           <textarea
             value={bio}
             onChange={(e) => setBio(e.target.value.slice(0, 200))}
             placeholder="Conte um pouco sobre você..."
             rows={4}
-            className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#FBBF24] focus:outline-none focus:ring-4 focus:ring-[#FBBF24]/20 font-semibold resize-none"
+            className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#B8F23D] focus:outline-none focus:ring-4 focus:ring-[#B8F23D]/20 font-semibold resize-none"
           />
           <div className="text-right mt-2">
             <span className={`text-sm font-bold ${bio.length >= 200 ? 'text-red-500' : 'text-gray-600'}`}>
@@ -465,17 +433,17 @@ export function EditProfile({ user, onSave, onBack }: EditProfileProps) {
 
         {/* Sobre o Artista */}
         <div className="bg-white rounded-2xl p-5 shadow-md border-4 border-black" style={{
-          boxShadow: '4px 4px 0px #DB2777'
+          boxShadow: '4px 4px 0px #E9553F'
         }}>
-          <h3 className="text-[#1E3A8A] font-black text-lg mb-4 flex items-center gap-2">
-            🎨 Sobre o Artista
+          <h3 className="text-[#171717] font-black text-lg mb-4 flex items-center gap-2">
+             Sobre o Artista
           </h3>
           <textarea
             value={about}
             onChange={(e) => setAbout(e.target.value)}
             placeholder="Conte mais sobre sua jornada artística..."
             rows={5}
-            className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#FBBF24] focus:outline-none focus:ring-4 focus:ring-[#FBBF24]/20 font-semibold resize-none mb-4"
+            className="w-full px-4 py-3 border-3 border-black rounded-xl focus:border-[#B8F23D] focus:outline-none focus:ring-4 focus:ring-[#B8F23D]/20 font-semibold resize-none mb-4"
           />
 
           {/* Especialidades */}
@@ -489,7 +457,7 @@ export function EditProfile({ user, onSave, onBack }: EditProfileProps) {
                 onClick={() => toggleSpecialty(specialty)}
                 className={`px-3 py-2 rounded-xl font-bold text-sm border-3 transition-all ${
                   selectedSpecialties.includes(specialty)
-                    ? 'bg-[#FBBF24] text-[#1E3A8A] border-black scale-105'
+                    ? 'bg-[#B8F23D] text-[#171717] border-black scale-105'
                     : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200'
                 }`}
               >
@@ -499,19 +467,19 @@ export function EditProfile({ user, onSave, onBack }: EditProfileProps) {
           </div>
 
           {/* Desde */}
-          <div className="mt-4 p-3 bg-[#FBBF24]/10 rounded-xl border-2 border-[#FBBF24]">
+          <div className="mt-4 p-3 bg-[#B8F23D]/10 rounded-xl border-2 border-[#B8F23D]">
             <p className="text-sm text-gray-700 font-semibold">
-              📅 Membro desde: <span className="font-black text-[#1E3A8A]">{getCurrentDate()}</span>
+               Membro desde: <span className="font-black text-[#171717]">{getCurrentDate()}</span>
             </p>
           </div>
         </div>
 
         {/* Redes Sociais */}
         <div className="bg-white rounded-2xl p-5 shadow-md border-4 border-black" style={{
-          boxShadow: '4px 4px 0px #FBBF24'
+          boxShadow: '4px 4px 0px #B8F23D'
         }}>
-          <h3 className="text-[#1E3A8A] font-black text-lg mb-4 flex items-center gap-2">
-            🔗 Redes Sociais
+          <h3 className="text-[#171717] font-black text-lg mb-4 flex items-center gap-2">
+             Redes Sociais
           </h3>
           <p className="text-sm text-gray-600 mb-4 font-semibold">
             Conecte suas redes sociais e escolha quais exibir no seu perfil
@@ -627,10 +595,10 @@ export function EditProfile({ user, onSave, onBack }: EditProfileProps) {
         {/* Botão Salvar */}
         <button
           onClick={handleSave}
-          className="w-full bg-[#FBBF24] text-[#1E3A8A] py-4 rounded-xl hover:scale-105 transition-all font-black text-lg border-4 border-black shadow-lg"
-          style={{ boxShadow: '6px 6px 0px #1E3A8A' }}
+          className="w-full bg-[#B8F23D] text-[#171717] py-4 rounded-xl hover:scale-105 transition-all font-black text-lg border-4 border-black shadow-lg"
+          style={{ boxShadow: '6px 6px 0px #171717' }}
         >
-          💾 Salvar Alterações
+           Salvar Alterações
         </button>
       </div>
     </div>

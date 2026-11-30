@@ -35,12 +35,12 @@ const getRouteParam = (value: string | string[] | undefined) => {
   return value ?? '';
 };
 
-export const mapUser = (user: any) => ({
+export const mapUser = (user: any, privateFields: any = false) => ({
   id: user.id,
   name: user.artist_name,
-  realName: user.real_name ?? undefined,
+  realName: privateFields === true ? user.real_name ?? undefined : undefined,
   username: user.username,
-  email: user.email,
+  email: privateFields === true ? user.email : undefined,
   type: user.user_type,
   avatar: user.avatar ?? 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&h=400&fit=crop',
   banner: user.banner ?? undefined,
@@ -77,7 +77,7 @@ const mapWork = (work: any) => ({
   views: work.views,
   description: work.description ?? '',
   type: work.type,
-  status: work.status ?? 'Em andamento',
+  status: ({ Em_andamento: 'Em andamento', Conclu_da: 'Concluída', Hiato: 'Hiato' } as any)[work.status] || 'Em andamento',
   isDraft: work.is_draft,
   createdAt: work.created_at.toISOString(),
   updatedAt: work.updated_at.toISOString(),
@@ -96,16 +96,31 @@ const mapPost = (post: any) => ({
   isDraft: post.is_draft
 });
 
+async function accessibleTarget(type: string, id: string, userId: string): Promise<boolean> {
+  if (type === 'work') { const item = await prisma.works.findUnique({ where: { id } }); return !!item && (!item.is_draft || item.artist_id === userId); }
+  if (type === 'post') { const item = await prisma.posts.findUnique({ where: { id } }); return !!item && (!item.is_draft || item.author_id === userId); }
+  if (type === 'chapter') { const item = await prisma.chapters.findUnique({ where: { id }, include: { works: true } }); return !!item && (!item.works.is_draft || item.works.artist_id === userId); }
+  if (type === 'comment') { const item = await prisma.comments.findUnique({ where: { id } }); return !!item && accessibleTarget(item.target_type, item.target_id, userId); }
+  return false;
+}
+router.use(['/likes', '/bookmarks', '/comments'], async (req: any, res, next) => {
+  if (req.method !== 'POST') return next();
+  return authenticate(req, res, async () => {
+    try { if (typeof req.body.target_id !== 'string' || !await accessibleTarget(req.body.target_type, req.body.target_id, req.userId)) return res.status(404).json({ error: 'Conteúdo indisponível.' }); next(); }
+    catch { res.status(400).json({ error: 'Alvo inválido.' }); }
+  });
+});
+
 router.get('/users', authenticate, async (req: AuthenticatedRequest, res) => {
   try {
     const query = String(req.query.q || '').trim();
     const whereClause = query
       ? {
           OR: [
-            { artist_name: { contains: query, mode: 'insensitive' } },
-            { username: { contains: query, mode: 'insensitive' } },
-            { bio: { contains: query, mode: 'insensitive' } },
-            { location: { contains: query, mode: 'insensitive' } }
+            { artist_name: { contains: query } },
+            { username: { contains: query } },
+            { bio: { contains: query } },
+            { location: { contains: query } }
           ]
         }
       : {};
@@ -207,7 +222,7 @@ router.put('/users/:id', authenticate, async (req: AuthenticatedRequest, res) =>
       if (!user) {
         return res.status(404).json({ error: 'Usuário não encontrado.' });
       }
-      return res.json(mapUser(user));
+      return res.json(mapUser(user, true));
     }
 
     const user = await prisma.users.update({
@@ -215,7 +230,7 @@ router.put('/users/:id', authenticate, async (req: AuthenticatedRequest, res) =>
       data
     });
 
-    return res.json(mapUser(user));
+    return res.json(mapUser(user, true));
   } catch (error) {
     console.error('Error updating user:', error);
     
@@ -234,13 +249,13 @@ router.put('/users/:id', authenticate, async (req: AuthenticatedRequest, res) =>
 router.get('/works', authenticate, async (req: AuthenticatedRequest, res) => {
   try {
     const userId = String(req.query.userId || '');
-    const filter = userId ? { artist_id: userId } : { is_draft: false };
+    const filter = userId ? { artist_id: userId, ...(userId === req.userId ? {} : { is_draft: false }) } : { is_draft: false };
 
     const works = await prisma.works.findMany({
       where: filter,
       include: {
         users: true,
-        chapters: true
+        chapters: { orderBy: { chapter_number: 'asc' } }
       },
       orderBy: { created_at: 'desc' }
     });
@@ -261,20 +276,7 @@ router.post('/works/:id/views', authenticate, async (req: AuthenticatedRequest, 
       return res.status(401).json({ error: 'Autenticação necessária.' });
     }
 
-    await prisma.$executeRaw`
-      CREATE TABLE IF NOT EXISTS work_views (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        user_id VARCHAR(36) NOT NULL,
-        work_id VARCHAR(36) NOT NULL,
-        viewed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        UNIQUE KEY unique_work_view (user_id, work_id),
-        KEY work_id (work_id),
-        CONSTRAINT work_views_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE RESTRICT,
-        CONSTRAINT work_views_work_id_fkey FOREIGN KEY (work_id) REFERENCES works(id) ON DELETE CASCADE ON UPDATE RESTRICT
-      ) ENGINE=InnoDB;
-    `;
-
-    const existingWork = await prisma.works.findUnique({
+const existingWork = await prisma.works.findUnique({
       where: { id: workId }
     });
 
@@ -285,7 +287,7 @@ router.post('/works/:id/views', authenticate, async (req: AuthenticatedRequest, 
     if (existingWork.artist_id === req.userId) {
       const work = await prisma.works.findUnique({
         where: { id: workId },
-        include: { users: true, chapters: true }
+        include: { users: true, chapters: { orderBy: { chapter_number: 'asc' } } }
       });
 
       return res.json(mapWork(work));
@@ -316,7 +318,7 @@ router.post('/works/:id/views', authenticate, async (req: AuthenticatedRequest, 
 
     const updatedWork = await prisma.works.findUnique({
       where: { id: workId },
-      include: { users: true, chapters: true }
+      include: { users: true, chapters: { orderBy: { chapter_number: 'asc' } } }
     });
 
     return res.json(mapWork(updatedWork));
@@ -345,6 +347,9 @@ router.post('/works', authenticate, async (req: AuthenticatedRequest, res) => {
       return res.status(401).json({ error: 'Autenticação necessária.' });
     }
 
+    const author = await prisma.users.findUnique({ where: { id: req.userId } });
+    if (author?.user_type !== 'artist') return res.status(403).json({ error: 'Somente artistas podem publicar obras.' });
+    if (typeof title !== 'string' || !title.trim() || title.length > 255 || (chapters && !Array.isArray(chapters))) return res.status(400).json({ error: 'Dados da obra inválidos.' });
     const work = await prisma.works.create({
       data: {
         id: crypto.randomUUID(),
@@ -355,7 +360,7 @@ router.post('/works', authenticate, async (req: AuthenticatedRequest, res) => {
         pages: pages ?? 0,
         description,
         type: type ?? 'post',
-        status: status ?? 'Em_andamento',
+        status: ({ 'Em andamento': 'Em_andamento', 'Concluída': 'Conclu_da', Hiato: 'Hiato' } as any)[status] || 'Em_andamento',
         is_draft: isDraft ?? false,
         artist_id: req.userId,
         chapters: chapters
@@ -372,7 +377,7 @@ router.post('/works', authenticate, async (req: AuthenticatedRequest, res) => {
       },
       include: {
         users: true,
-        chapters: true
+        chapters: { orderBy: { chapter_number: 'asc' } }
       }
     });
 
@@ -416,42 +421,35 @@ router.put('/works/:id', authenticate, async (req: AuthenticatedRequest, res) =>
       category: updates.category ?? existingWork.category,
       tags: updates.tags ? JSON.stringify(updates.tags) : existingWork.tags,
       pages: updates.pages ?? existingWork.pages,
-      likes: updates.likes ?? existingWork.likes,
-      views: updates.views ?? existingWork.views,
       description: updates.description ?? existingWork.description,
       type: updates.type ?? existingWork.type,
-      status: updates.status ?? existingWork.status,
+      status: updates.status ? ({ 'Em andamento': 'Em_andamento', 'Concluída': 'Conclu_da', Hiato: 'Hiato' } as any)[updates.status] || existingWork.status : existingWork.status,
       is_draft: updates.isDraft ?? existingWork.is_draft,
       updated_at: new Date()
     };
 
-    const updatedWork = await prisma.works.update({
-      where: { id: workId },
-      data: updateData,
-      include: {
-        users: true,
-        chapters: true
+    await prisma.$transaction(async tx => {
+      await tx.works.update({ where: { id: workId }, data: updateData });
+      if (Array.isArray(updates.chapters)) {
+        const existing = await tx.chapters.findMany({ where: { work_id: workId } });
+        const known = new Set(existing.map(c => c.id));
+        const retained = updates.chapters.filter((c: any) => known.has(c.id)).map((c: any) => c.id);
+        await tx.chapters.deleteMany({ where: { work_id: workId, id: { notIn: retained } } });
+        for (const [index, chapter] of updates.chapters.entries()) {
+          const data = { chapter_number: index + 1, title: String(chapter.title || 'Capítulo ' + (index + 1)), pages: JSON.stringify(chapter.pages || []) };
+          if (known.has(chapter.id)) await tx.chapters.update({ where: { id: chapter.id }, data });
+          else await tx.chapters.create({ data: { ...data, id: crypto.randomUUID(), work_id: workId } });
+        }
+        await tx.works.update({ where: { id: workId }, data: { pages: updates.chapters.reduce((n: number, c: any) => n + (c.pages?.length || 0), 0) } });
       }
+      if (updates.isDraft !== undefined && updates.isDraft !== existingWork.is_draft) await tx.users.update({ where: { id: existingWork.artist_id }, data: { works_count: { increment: updates.isDraft ? -1 : 1 } } });
     });
-
-    if (updates.chapters && Array.isArray(updates.chapters) && updates.chapters.length > 0) {
-      await prisma.chapters.createMany({
-        data: updates.chapters.map((chapter: any) => ({
-          id: crypto.randomUUID(),
-          work_id: workId,
-          chapter_number: chapter.chapterNumber,
-          title: chapter.title,
-          pages: JSON.stringify(chapter.pages || []),
-          published_at: chapter.publishedAt ? new Date(chapter.publishedAt) : new Date()
-        }))
-      });
-    }
 
     const reloadedWork = await prisma.works.findUnique({
       where: { id: workId },
       include: {
         users: true,
-        chapters: true
+        chapters: { orderBy: { chapter_number: 'asc' } }
       }
     });
 
@@ -465,7 +463,7 @@ router.put('/works/:id', authenticate, async (req: AuthenticatedRequest, res) =>
 router.get('/posts', authenticate, async (req: AuthenticatedRequest, res) => {
   try {
     const userId = String(req.query.userId || '');
-    const filter = userId ? { author_id: userId } : {};
+    const filter = userId ? { author_id: userId, ...(userId === req.userId ? {} : { is_draft: false }) } : { is_draft: false };
 
     const posts = await prisma.posts.findMany({
       where: filter,
@@ -602,7 +600,7 @@ router.put('/comments/:id/likes', authenticate, async (req: AuthenticatedRequest
 
 router.post('/events', authenticate, async (req: AuthenticatedRequest, res) => {
   try {
-    const { title, date, location, image } = req.body;
+    const { title, date, location, image, latitude, longitude } = req.body;
 
     if (!req.userId) {
       return res.status(401).json({ error: 'Autenticação necessária.' });
@@ -614,7 +612,7 @@ router.post('/events', authenticate, async (req: AuthenticatedRequest, res) => {
         title,
         date: new Date(date),
         location,
-        image,
+        image, latitude, longitude,
         created_by: req.userId
       }
     });
@@ -640,7 +638,7 @@ router.get('/events', authenticate, async (req: AuthenticatedRequest, res) => {
 
 router.post('/opportunities', authenticate, async (req: AuthenticatedRequest, res) => {
   try {
-    const { title, type, company, deadline, description, salary, hours, institution } = req.body;
+    const { title, type, company, deadline, description, salary, hours, institution, latitude, longitude, location } = req.body;
 
     if (!req.userId) {
       return res.status(401).json({ error: 'Autenticação necessária.' });
@@ -656,7 +654,7 @@ router.post('/opportunities', authenticate, async (req: AuthenticatedRequest, re
         description,
         salary,
         hours,
-        institution,
+        institution, latitude, longitude, location,
         created_by: req.userId
       }
     });
@@ -910,14 +908,15 @@ router.post('/comments', authenticate, async (req: AuthenticatedRequest, res) =>
   }
 });
 
-router.get('/comments/:target_type/:target_id', async (req, res) => {
+router.get('/comments/:target_type/:target_id', authenticate, async (req: AuthenticatedRequest, res) => {
   try {
     const { target_type, target_id } = req.params;
 
+    if (!await accessibleTarget(String(req.params.target_type), String(req.params.target_id), req.userId!)) return res.status(404).json({ error: 'Conteúdo indisponível.' });
     const comments = await prisma.comments.findMany({
       where: {
         target_type: target_type as any,
-        target_id
+        target_id: String(target_id)
       },
       include: {
         users: {
@@ -961,6 +960,10 @@ router.post('/messages', authenticate, async (req: AuthenticatedRequest, res) =>
       return res.status(401).json({ error: 'Autenticação necessária.' });
     }
 
+    if (typeof content !== 'string' || !content.trim() || content.length > 10000 || typeof receiver_id !== 'string') return res.status(400).json({ error: 'Mensagem inválida.' });
+    const recipient = await prisma.users.findUnique({ where: { id: receiver_id }, include: { settings: true } });
+    if (!recipient) return res.status(404).json({ error: 'Destinatário não encontrado.' });
+    if (recipient.settings && JSON.parse(recipient.settings.data)?.privacy?.allowMessages === false) return res.status(403).json({ error: 'Esta conta não recebe mensagens.' });
     const message = await prisma.messages.create({
       data: {
         id: crypto.randomUUID(),
@@ -971,6 +974,7 @@ router.post('/messages', authenticate, async (req: AuthenticatedRequest, res) =>
       }
     });
 
+    await prisma.notifications.create({ data: { user_id: receiver_id, category: 'Mensagens', text: 'Você recebeu uma nova mensagem.' } });
     return res.status(201).json(message);
   } catch (error) {
     console.error(error);

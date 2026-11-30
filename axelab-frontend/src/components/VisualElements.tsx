@@ -10,13 +10,13 @@ export function BrushLoader({ size = 40 }: { size?: number }) {
         >
           <path
             d="M25 5 L25 15 M25 35 L25 45 M5 25 L15 25 M35 25 L45 25"
-            stroke="#FBBF24"
+            stroke="#B8F23D"
             strokeWidth="3"
             strokeLinecap="round"
           />
           <path
             d="M25 10 L30 20 L25 15 L20 20 Z"
-            fill="#DB2777"
+            fill="#E9553F"
             className="animate-pulse"
           />
         </svg>
@@ -36,21 +36,21 @@ export function ComicBubble({
   onClose?: () => void;
 }) {
   const colors = {
-    info: 'bg-white border-[#1E3A8A]',
-    success: 'bg-[#FBBF24]/10 border-[#FBBF24]',
-    error: 'bg-[#DB2777]/10 border-[#DB2777]'
+    info: 'bg-white border-[#171717]',
+    success: 'bg-[#B8F23D]/10 border-[#B8F23D]',
+    error: 'bg-[#E9553F]/10 border-[#E9553F]'
   };
 
   const textColors = {
     info: 'text-gray-800',
-    success: 'text-[#1E3A8A]',
-    error: 'text-[#DB2777]'
+    success: 'text-[#171717]',
+    error: 'text-[#E9553F]'
   };
 
   return (
     <div className={`relative ${colors[type]} border-2 rounded-2xl px-4 py-3 shadow-lg`}>
       <div className="absolute -bottom-3 left-8 w-0 h-0 border-l-8 border-r-8 border-t-8 border-transparent" 
-           style={{ borderTopColor: type === 'info' ? '#1E3A8A' : type === 'success' ? '#FBBF24' : '#DB2777' }} 
+           style={{ borderTopColor: type === 'info' ? '#171717' : type === 'success' ? '#B8F23D' : '#E9553F' }}
       />
       <p className={`text-sm ${textColors[type]}`}>{message}</p>
       {onClose && (
@@ -78,9 +78,9 @@ export function ErrorOnomatopoeia({
   return (
     <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none">
       <div className="relative animate-bounce">
-        <div className="text-6xl text-[#DB2777] opacity-90 transform rotate-12"
+        <div className="text-6xl text-[#E9553F] opacity-90 transform rotate-12"
              style={{
-               textShadow: '3px 3px 0px #FBBF24, -2px -2px 0px #1E3A8A',
+               textShadow: '3px 3px 0px #B8F23D, -2px -2px 0px #171717',
                WebkitTextStroke: '2px white'
              }}>
           {text}
@@ -94,9 +94,9 @@ export function ErrorOnomatopoeia({
 export function FitinhaSeparator() {
   return (
     <div className="flex items-center justify-center my-6">
-      <div className="h-px bg-gradient-to-r from-transparent via-[#FBBF24] to-transparent w-full max-w-xs" />
+      <div className="h-px bg-gradient-to-r from-transparent via-[#B8F23D] to-transparent w-full max-w-xs" />
       <div className="px-3 text-2xl">🎀</div>
-      <div className="h-px bg-gradient-to-r from-transparent via-[#FBBF24] to-transparent w-full max-w-xs" />
+      <div className="h-px bg-gradient-to-r from-transparent via-[#B8F23D] to-transparent w-full max-w-xs" />
     </div>
   );
 }
