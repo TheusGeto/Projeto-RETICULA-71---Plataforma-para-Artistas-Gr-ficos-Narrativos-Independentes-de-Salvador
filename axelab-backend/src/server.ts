@@ -38,6 +38,6 @@ app.use('/api/auth', authRoutes);
 app.use('/api', dataRoutes);
 app.use('/api', creativeRoutes);
 
-app.listen(PORT, '127.0.0.1', () => {
+app.listen(PORT, process.env.HOST || '127.0.0.1', () => {
   console.log(`🚀 Servidor rodando na porta ${PORT}`);
 });
