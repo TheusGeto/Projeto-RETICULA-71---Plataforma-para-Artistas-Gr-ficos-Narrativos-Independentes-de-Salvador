@@ -11,7 +11,16 @@ const prisma = new PrismaClient();
 const PORT = Number(process.env.PORT || 3000);
 if (!process.env.JWT_SECRET) throw new Error('Configure JWT_SECRET no arquivo .env.');
 
-app.use(cors({ origin: ['http://127.0.0.1:5173', 'http://localhost:5173'] }));
+app.use(cors({
+  origin: [
+    'http://127.0.0.1:5173',
+    'http://localhost:5173',
+    ...(process.env.FRONTEND_URL
+      ? [process.env.FRONTEND_URL]
+      : [])
+  ]
+}));
+
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
